@@ -1155,6 +1155,22 @@
       </div>
       <button class="cinema-exit-pill" id="cinemaExitBtn" onclick="toggleCinemaMode(false)">✕ إظهار القوائم</button>
       <div class="studio-toast" id="studioToast"></div>
+      <div id="photorealGalleryModal" style="display:none; position:fixed; inset:0; z-index:90; background:rgba(3,6,14,0.88); backdrop-filter:blur(14px); align-items:center; justify-content:center; padding:18px;" onclick="if(event.target===this)togglePhotorealGallery(false)">
+        <div style="width:min(1080px,96vw); background:rgba(12,18,34,0.96); border:1px solid rgba(56,189,248,0.42); border-radius:16px; padding:14px; box-shadow:0 24px 60px rgba(0,0,0,0.75); color:#f8fafc;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px; flex-wrap:wrap;">
+            <div style="font-size:14px; font-weight:800; color:#38bdf8;">📸 عرض رندر كاميرا واقعي 100% (مطابق لتوزيع شقة م. زيدان)</div>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <button class="btn btn-sm btn-gold" id="prTabRec" onclick="switchPhotorealView('reception')">🛋️ الصالة والسفرة والمطبخ</button>
+              <button class="btn btn-sm" id="prTabSal" onclick="switchPhotorealView('salon')">🪑 الصالون (الركنة 3 أجزاء)</button>
+              <button class="btn btn-sm btn-danger" onclick="togglePhotorealGallery(false)">✕ إغلاق</button>
+            </div>
+          </div>
+          <div style="position:relative; border-radius:12px; overflow:hidden; border:1px solid rgba(148,163,184,0.28); background:#020617; text-align:center;">
+            <img id="photorealModalImg" src="./Photoreal_Reception_4K.jpg" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='https://cdn.jsdelivr.net/gh/Zedan2552000/zedan-apartment-2d-3d@main/'+(window._prCur==='salon'?'Photoreal_Salon_4K.jpg':'Photoreal_Reception_4K.jpg');}" alt="رندر واقعي 4K" style="max-width:100%; max-height:74vh; object-fit:contain; display:block; margin:0 auto;">
+          </div>
+          <div id="photorealModalCap" style="font-size:11.5px; color:#cbd5e1; margin-top:8px; text-align:center;">تصوير معماري واقعي للصالة والانتريه والسفرة والنيش والمطبخ — إضاءة ليد مخفي 3000K + بلاط 45° + انعكاسات حقيقية</div>
+        </div>
+      </div>
       <div class="walk-room-badge" id="walkRoomBadge">📍 الموقع الحالي: مدخل الشقة</div>
       <div id="walkControlsHUD">
         <div class="walk-hud-head">
@@ -1505,7 +1521,8 @@
           <div class="control-row"><label class="toggle-label"><input type="checkbox" id="chkVolumetricFX" checked onchange="toggleVolumetricFX(this.checked)"> ☀️ أشعة شمس + ذرات غبار + ستائر متحركة</label></div>
           <div class="control-row"><label class="toggle-label"><input type="checkbox" id="chkHotspots3D" onchange="toggleHotspots(this.checked)"> 📍 نقاط المعلومات التفاعلية</label></div>
           <div class="control-row"><label class="toggle-label"><input type="checkbox" id="chkMEP3D" checked onchange="toggle3DSwitches(this.checked)"> 🔌 الفيش ومفاتيح الكهرباء التفاعلية (3D)</label></div>
-          <div class="control-row"><label class="toggle-label"><input type="checkbox" id="chkAgXPhotoreal" checked onchange="togglePhotorealMode(this.checked)"> 💎 محرك الواقعية الفائقة (AgX + PBR + AO)</label></div>
+          <div class="control-row"><label class="toggle-label"><input type="checkbox" id="chkAgXPhotoreal" checked onchange="togglePhotorealMode(this.checked)"> 💎 محرك الواقعية الفائقة (AgX + PBR + AO + Cycles GI)</label></div>
+          <button class="btn btn-gold" style="width:100%; margin-top:6px; font-weight:800;" onclick="togglePhotorealGallery(true)">📸 عرض صور كاميرا واقعية 100% (4K)</button>
         </div>
       </div>
 
@@ -3075,6 +3092,20 @@ function buildPBRMaterials() {
   const plasterNormTex  = loadPBRDataTex('plaster_normal', 4, 4, 0, false, makeNormalMapFromTexture(plasterBump, 1.8), '#8080ff');
   const plasterRoughTex = loadPBRDataTex('plaster_rough',  4, 4, 0, false, null, '#d6d6d6');
 
+  // Blender Cycles Baked Global Illumination Lightmaps (1024x1024 OIDN/Bilateral Denoised)
+  const cyclesFloorLM = loadPBRDataTex('cycles_floor_lm', 1, 1, 0, true, null, '#ffffff');
+  if (cyclesFloorLM) {
+    cyclesFloorLM.wrapS = THREE.ClampToEdgeWrapping;
+    cyclesFloorLM.wrapT = THREE.ClampToEdgeWrapping;
+    if ('channel' in cyclesFloorLM) cyclesFloorLM.channel = 1;
+  }
+  const cyclesCeilLM = loadPBRDataTex('cycles_ceil_lm', 1, 1, 0, true, null, '#ffffff');
+  if (cyclesCeilLM) {
+    cyclesCeilLM.wrapS = THREE.ClampToEdgeWrapping;
+    cyclesCeilLM.wrapT = THREE.ClampToEdgeWrapping;
+    if ('channel' in cyclesCeilLM) cyclesCeilLM.channel = 1;
+  }
+
   // Pre-baked Gradient Crevice AO Strip Texture (Zero-Cost Architectural Contact AO)
   const aoStripTex = makeCanvasTex(64, 64, (g, w, h) => {
     const grd = g.createLinearGradient(0, 0, 0, h);
@@ -3148,7 +3179,7 @@ function buildPBRMaterials() {
   });
 
   return {
-    tex: { marbleTileTex, marbleRoughTex, marbleNormTex, shadowTex, tvScreenTex, acDisplayTex },
+    tex: { marbleTileTex, marbleRoughTex, marbleNormTex, cyclesFloorLM, cyclesCeilLM, shadowTex, tvScreenTex, acDisplayTex },
     slab:       new THREE.MeshStandardMaterial({ color: 0x162032, roughness: 0.85, metalness: 0.1 }),
     wallCap:    new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.65, metalness: 0.08 }),
     creamWall:  new THREE.MeshStandardMaterial({ color: 0xf3f1eb, normalMap: plasterNormTex, normalScale: new THREE.Vector2(0.28, 0.28), roughnessMap: plasterRoughTex, roughness: 0.92, metalness: 0.01, envMapIntensity: 0.72 }),
@@ -3158,13 +3189,13 @@ function buildPBRMaterials() {
     navyDado:   new THREE.MeshStandardMaterial({ color: 0x2b3e58, roughness: 0.72, metalness: 0.04 }),
     kitchenWall:new THREE.MeshStandardMaterial({ map: kitchenWallTex, normalMap: kitchenWallNorm, normalScale: new THREE.Vector2(0.45, 0.45), roughnessMap: kitchenWallRough, roughness: 0.88, metalness: 0.06, envMapIntensity: 1.15 }),
     bathWall:   new THREE.MeshStandardMaterial({ map: bathWallTex, normalMap: bathWallNorm, normalScale: new THREE.Vector2(0.45, 0.45), roughnessMap: bathWallRough, roughness: 0.88, metalness: 0.06, envMapIntensity: 1.18 }),
-    carrara:    new THREE.MeshStandardMaterial({ map: carraraTex, normalMap: carraraNorm, normalScale: new THREE.Vector2(0.22, 0.22), roughnessMap: carraraRough, roughness: 0.75, metalness: 0.06, envMapIntensity: 1.25 }),
-    marbleFloor:new THREE.MeshPhysicalMaterial({ map: marbleTileTex, roughnessMap: marbleRoughTex, normalMap: marbleNormTex, normalScale: new THREE.Vector2(0.55, 0.55), roughness: 0.92, metalness: 0.04, clearcoat: 0.34, clearcoatRoughness: 0.15, envMapIntensity: 1.2 }),
-    brownFloor: new THREE.MeshStandardMaterial({ color: 0x9b8068, map: brownFloorTex, roughnessMap: marbleRoughTex, normalMap: marbleNormTex, normalScale: new THREE.Vector2(0.48, 0.48), roughness: 0.88, metalness: 0.05, envMapIntensity: 1.1 }),
+    carrara:    new THREE.MeshStandardMaterial({ map: carraraTex, normalMap: carraraNorm, normalScale: new THREE.Vector2(0.22, 0.22), roughnessMap: carraraRough, lightMap: cyclesFloorLM, lightMapIntensity: 0.58, roughness: 0.75, metalness: 0.06, envMapIntensity: 1.25 }),
+    marbleFloor:new THREE.MeshPhysicalMaterial({ map: marbleTileTex, roughnessMap: marbleRoughTex, normalMap: marbleNormTex, normalScale: new THREE.Vector2(0.55, 0.55), lightMap: cyclesFloorLM, lightMapIntensity: 0.62, roughness: 0.92, metalness: 0.04, clearcoat: 0.34, clearcoatRoughness: 0.15, envMapIntensity: 1.2 }),
+    brownFloor: new THREE.MeshStandardMaterial({ color: 0x9b8068, map: brownFloorTex, roughnessMap: marbleRoughTex, normalMap: marbleNormTex, normalScale: new THREE.Vector2(0.48, 0.48), lightMap: cyclesFloorLM, lightMapIntensity: 0.58, roughness: 0.88, metalness: 0.05, envMapIntensity: 1.1 }),
     balcFloor:  new THREE.MeshStandardMaterial({ color: 0xc98d72, normalMap: plasterNormTex, normalScale: new THREE.Vector2(0.4, 0.4), roughness: 0.62, metalness: 0.04 }),
-    stairStone: new THREE.MeshStandardMaterial({ color: 0xcbd5e1, normalMap: carraraNorm, normalScale: new THREE.Vector2(0.25, 0.25), roughness: 0.52, metalness: 0.05 }),
+    stairStone: new THREE.MeshStandardMaterial({ color: 0xcbd5e1, normalMap: carraraNorm, normalScale: new THREE.Vector2(0.25, 0.25), lightMap: cyclesFloorLM, lightMapIntensity: 0.55, roughness: 0.52, metalness: 0.05 }),
     baseboard:  new THREE.MeshStandardMaterial({ color: 0x261d19, roughness: 0.20, metalness: 0.08, envMapIntensity: 1.15 }),
-    gypsum:     new THREE.MeshStandardMaterial({ color: 0xf8f8f5, normalMap: plasterNormTex, normalScale: new THREE.Vector2(0.16, 0.16), roughness: 0.82, metalness: 0.01 }),
+    gypsum:     new THREE.MeshStandardMaterial({ color: 0xf8f8f5, normalMap: plasterNormTex, normalScale: new THREE.Vector2(0.16, 0.16), lightMap: cyclesCeilLM, lightMapIntensity: 0.56, roughness: 0.82, metalness: 0.01 }),
     ledWarm:    new THREE.MeshStandardMaterial({ color: 0xffe4a8, emissive: 0xffb347, emissiveIntensity: 1.8, roughness: 0.25 }),
     ledCove:    new THREE.MeshStandardMaterial({ color: 0xffe4a8, emissive: 0xffb347, emissiveIntensity: 2.3, roughness: 0.25 }),
     ledLinear:  new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xf0f7ff, emissiveIntensity: 2.2, roughness: 0.2 }),
@@ -3761,7 +3792,22 @@ function rebuildArchitecture3D(wallH) {
   gl.curtainMeshes = [];
   const m = gl.mats;
 
+  function attachWorldLMUV(geom, cx, cz) {
+    const pos = geom.attributes && geom.attributes.position;
+    if (!pos) return geom;
+    const arr = new Float32Array(pos.count * 2);
+    for (let i = 0; i < pos.count; i++) {
+      arr[i * 2] = Math.max(0, Math.min(1, (cx + pos.getX(i)) / APT.W));
+      arr[i * 2 + 1] = Math.max(0, Math.min(1, 1.0 - (cz + pos.getZ(i)) / APT.H));
+    }
+    const attr = new THREE.BufferAttribute(arr, 2);
+    geom.setAttribute('uv1', attr);
+    geom.setAttribute('uv2', attr);
+    return geom;
+  }
+
   // 1. Plinth & Floors
+  gl.floorMats = [m.marbleFloor, m.brownFloor, m.carrara, m.stairStone];
   APT.rooms.forEach(r => {
     addMesh(gl.archGroup, new THREE.BoxGeometry(r.w + 22, 20, r.h + 22), m.slab, r.x + r.w / 2, -10, r.y + r.h / 2, false, true);
     let fMat = m.marbleFloor;
@@ -3774,8 +3820,10 @@ function rebuildArchitecture3D(wallH) {
       fMat.map = cloneManagedTex(m.tex.marbleTileTex, r.w / 120, r.h / 120);
       fMat.roughnessMap = cloneManagedTex(m.tex.marbleRoughTex, r.w / 120, r.h / 120);
       if (m.tex.marbleNormTex) fMat.normalMap = cloneManagedTex(m.tex.marbleNormTex, r.w / 120, r.h / 120);
+      gl.floorMats.push(fMat);
     }
-    addMesh(gl.archGroup, new THREE.BoxGeometry(r.w, 3, r.h), fMat, r.x + r.w / 2, 1.5, r.y + r.h / 2, false, true);
+    const fGeom = attachWorldLMUV(new THREE.BoxGeometry(r.w, 3, r.h), r.x + r.w / 2, r.y + r.h / 2);
+    addMesh(gl.archGroup, fGeom, fMat, r.x + r.w / 2, 1.5, r.y + r.h / 2, false, true);
     if (r.id === 'corridor') {
       addMesh(gl.archGroup, new THREE.BoxGeometry(r.w - 28, 0.4, 4), m.walnut, r.x + r.w / 2, 3.2, r.y + 14, false, true);
       addMesh(gl.archGroup, new THREE.BoxGeometry(r.w - 28, 0.4, 4), m.walnut, r.x + r.w / 2, 3.2, r.y + r.h - 14, false, true);
@@ -4055,10 +4103,10 @@ function rebuildArchitecture3D(wallH) {
 
   // 9. Room-Exact Gypsum Ceilings (Lamps, Chandeliers, Spotlights & Utilities are now dynamic movable items in furnGroup)
   function addTrayRing(rx, rz, rw, rd, yBottom, mrg, ledMat) {
-    addMesh(gl.ceilingGroup, new THREE.BoxGeometry(rw, 10, mrg), m.gypsum, rx + rw / 2, yBottom + 5, rz + mrg / 2, false, true);
-    addMesh(gl.ceilingGroup, new THREE.BoxGeometry(rw, 10, mrg), m.gypsum, rx + rw / 2, yBottom + 5, rz + rd - mrg / 2, false, true);
-    addMesh(gl.ceilingGroup, new THREE.BoxGeometry(mrg, 10, rd - mrg * 2), m.gypsum, rx + mrg / 2, yBottom + 5, rz + rd / 2, false, true);
-    addMesh(gl.ceilingGroup, new THREE.BoxGeometry(mrg, 10, rd - mrg * 2), m.gypsum, rx + rw - mrg / 2, yBottom + 5, rz + rd / 2, false, true);
+    addMesh(gl.ceilingGroup, attachWorldLMUV(new THREE.BoxGeometry(rw, 10, mrg), rx + rw / 2, rz + mrg / 2), m.gypsum, rx + rw / 2, yBottom + 5, rz + mrg / 2, false, true);
+    addMesh(gl.ceilingGroup, attachWorldLMUV(new THREE.BoxGeometry(rw, 10, mrg), rx + rw / 2, rz + rd - mrg / 2), m.gypsum, rx + rw / 2, yBottom + 5, rz + rd - mrg / 2, false, true);
+    addMesh(gl.ceilingGroup, attachWorldLMUV(new THREE.BoxGeometry(mrg, 10, rd - mrg * 2), rx + mrg / 2, rz + rd / 2), m.gypsum, rx + mrg / 2, yBottom + 5, rz + rd / 2, false, true);
+    addMesh(gl.ceilingGroup, attachWorldLMUV(new THREE.BoxGeometry(mrg, 10, rd - mrg * 2), rx + rw - mrg / 2, rz + rd / 2), m.gypsum, rx + rw - mrg / 2, yBottom + 5, rz + rd / 2, false, true);
     const iw = rw - mrg * 2, id = rd - mrg * 2, cx = rx + rw / 2, cz = rz + rd / 2;
     addMesh(gl.ceilingGroup, new THREE.BoxGeometry(iw, 2.2, 3), ledMat, cx, yBottom + 1.5, rz + mrg, false, false);
     addMesh(gl.ceilingGroup, new THREE.BoxGeometry(iw, 2.2, 3), ledMat, cx, yBottom + 1.5, rz + rd - mrg, false, false);
@@ -4068,14 +4116,14 @@ function rebuildArchitecture3D(wallH) {
 
   APT.rooms.forEach(r => {
     if (r.id.startsWith('balcony')) return;
-    addMesh(gl.ceilingGroup, new THREE.BoxGeometry(r.w, 4, r.h), m.gypsum, r.x + r.w / 2, 273, r.y + r.h / 2, false, true);
+    addMesh(gl.ceilingGroup, attachWorldLMUV(new THREE.BoxGeometry(r.w, 4, r.h), r.x + r.w / 2, r.y + r.h / 2), m.gypsum, r.x + r.w / 2, 273, r.y + r.h / 2, false, true);
     if (r.id === 'reception') {
       addTrayRing(r.x, r.y, r.w, r.h, 261, 42, m.ledCove);
       addTrayRing(r.x + 115, r.y + 62, 280, 210, 255, 22, m.ledCove);
     } else if (r.id === 'salon') {
       addTrayRing(r.x, r.y, r.w, r.h, 261, 40, m.ledCove);
       const cx = r.x + r.w / 2, cz = r.y + r.h / 2;
-      addMesh(gl.ceilingGroup, new THREE.BoxGeometry(150, 8, 175), m.gypsum, cx, 266, cz, false, true);
+      addMesh(gl.ceilingGroup, attachWorldLMUV(new THREE.BoxGeometry(150, 8, 175), cx, cz), m.gypsum, cx, 266, cz, false, true);
       addMesh(gl.ceilingGroup, new THREE.BoxGeometry(154, 2, 179), m.ledCove, cx, 269.5, cz, false, false);
       addMesh(gl.ceilingGroup, new THREE.BoxGeometry(r.w - 40, 2, 16), m.ledCove, cx, 269, r.y + r.h - 14, false, false);
     } else if (r.id === 'kids' || r.id === 'master') {
@@ -4913,6 +4961,9 @@ function applyLightingTheme() {
   }
 
   const pwr = masterPowerOn ? 1 : 0;
+  const lmScale = (photorealMode && masterPowerOn) ? (t === 'night' ? 0.28 : (t === 'daylight' ? 0.56 : 0.64)) * lightDimmer : 0;
+  if (gl.floorMats) gl.floorMats.forEach(fm => { fm.lightMapIntensity = lmScale; });
+  if (gl.mats.gypsum) gl.mats.gypsum.lightMapIntensity = lmScale * 0.90;
 
   gl.mats.ledWarm.emissiveIntensity = baseCove * lightDimmer * pwr;
   if (gl.mats.ledCove) {
@@ -7231,9 +7282,36 @@ window.togglePhotorealMode = function(force) {
   const cp = document.getElementById('chkAgXPhotoreal');
   if (cp) cp.checked = photorealMode;
   if (typeof showToast === 'function') {
-    showToast(photorealMode ? '💎 محرك الواقعية الفائقة AgX + PBR + AO نشط' : '⚡ تم التبديل للعرض الكلاسيكي');
+    showToast(photorealMode ? '💎 محرك الواقعية الفائقة AgX + PBR + AO + Cycles GI نشط' : '⚡ تم التبديل للعرض الكلاسيكي');
   }
   redraw();
+};
+
+window.switchPhotorealView = function(room) {
+  window._prCur = room || 'reception';
+  const img = document.getElementById('photorealModalImg');
+  const cap = document.getElementById('photorealModalCap');
+  const bRec = document.getElementById('prTabRec');
+  const bSal = document.getElementById('prTabSal');
+  if (img) {
+    delete img.dataset.fb;
+    img.src = window._prCur === 'salon' ? './Photoreal_Salon_4K.jpg' : './Photoreal_Reception_4K.jpg';
+  }
+  if (cap) {
+    cap.textContent = window._prCur === 'salon'
+      ? 'تصوير معماري واقعي للصالون — الركنة الكتان 3 أجزاء بالدوران + سجادة + ستائر شيفون ناعمة + إضاءة ليد مخفي 3000K'
+      : 'تصوير معماري واقعي للصالة والانتريه والسفرة والنيش والمطبخ — إضاءة ليد مخفي 3000K + بلاط 45° + انعكاسات حقيقية';
+  }
+  if (bRec) bRec.classList.toggle('btn-gold', window._prCur !== 'salon');
+  if (bSal) bSal.classList.toggle('btn-gold', window._prCur === 'salon');
+};
+
+window.togglePhotorealGallery = function(forceOpen, room) {
+  const modal = document.getElementById('photorealGalleryModal');
+  if (!modal) return;
+  const open = typeof forceOpen === 'boolean' ? forceOpen : modal.style.display === 'none';
+  modal.style.display = open ? 'flex' : 'none';
+  if (open) switchPhotorealView(room || (currentMode === 'walk' && walkCam.y > 700 && walkCam.x < 440 ? 'salon' : 'reception'));
 };
 
 window.toggleMEPPoint = function(mepId) {
