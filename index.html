@@ -1448,8 +1448,8 @@
         <div style="margin-bottom:6px;">
           <label for="furnLayoutSelect" style="display:block; font-size:11px; color:#94a3b8; margin-bottom:3px;">تبديل توزيع الصالة والصالون:</label>
           <select id="furnLayoutSelect" class="studio-select" onchange="onFurnLayoutChange()">
-            <option value="preset1" selected>ركنة عمولة + سفرة بالصالة | انترية كريمة بالصالون</option>
-            <option value="preset2">انترية كريمة + سفرة بالصالة | ركنة 4×2.20 بالصالون</option>
+            <option value="preset1" selected>انترية كريمة + سفرة بالصالة | ركنة 3 أجزاء بالصالون</option>
+            <option value="preset2">ركنة 3 أجزاء + سفرة بالصالة | انترية كريمة بالصالون</option>
           </select>
         </div>
         <ul style="font-size:10.5px; color:#cbd5e1; padding-right:15px; line-height:1.58;">
@@ -1495,7 +1495,7 @@
 // ============================================================================
 // 1. PARAMETRIC APARTMENT GEOMETRY (SINGLE SOURCE OF TRUTH)
 // ============================================================================
-const STORAGE_KEY = 'zedan_apt_v8';
+const STORAGE_KEY = 'zedan_apt_v9';
 const READ_ONLY_MODE = true;
 
 const APT = {
@@ -1706,10 +1706,6 @@ function getPresetDefaultFurniture(preset) {
     { id: 'u_elec',   room: 'entry',     x: 396, y: 405, w: 24,  d: 34,  h: 64,  elev: 145, cat: 'util', kind: 'util_elec',   label: 'لوحة الكهرباء', mat: 'white_app', icon: '⚡', color: '#ef4444', dx: -44, dy: 22, spec: 'مرافق — لوحة الكهرباء الرئيسية (قابلة للتحريك والحذف)' },
     { id: 'u_drain',  room: 'washer',    x: 215, y: 439, w: 24,  d: 24,  h: 14,  elev: 4,   cat: 'util', kind: 'util_drain',  label: 'صرف الغسالة',   mat: 'inox',      icon: '🧺', color: '#38bdf8', dx: -44, dy: 0,  spec: 'مرافق — نقطة صرف الغسالة (قابلة للتحريك والحذف)' },
     { id: 'u_heater', room: 'bath',      x: 195, y: 472, w: 36,  d: 36,  h: 52,  elev: 168, cat: 'util', kind: 'util_heater', label: 'السخان',        mat: 'white_app', icon: '♨️', color: '#fb923c', dx: 0,   dy: 22, spec: 'مرافق — سخان المياه الكهربائي (IMG_9425)' },
-    { id: 'ac_rec',   room: 'reception', x: 520, y: 8,   w: 105, d: 24,  h: 30,  baseW: 105, baseD: 24, rotDeg: 0,   elev: 218, cat: 'util', kind: 'ac_split', hp: 2.25, label: 'تكييف الصالة 2.25 حصان', mat: 'white_app', spec: 'تكييف سبليت انفرتر 2.25 حصان — تغطية كاملة للصالة 26.3 م² (ارتفاع 218 سم)' },
-    { id: 'ac_sal',   room: 'salon',     x: 8,   y: 925, w: 24,  d: 90,  h: 28,  baseW: 90,  baseD: 24, rotDeg: 270, elev: 218, cat: 'util', kind: 'ac_split', hp: 1.5,  label: 'تكييف الصالون 1.5 حصان', mat: 'white_app', spec: 'تكييف سبليت انفرتر 1.5 حصان — الصالون 13.2 م² (ارتفاع 218 سم)' },
-    { id: 'ac_kid',   room: 'kids',      x: 834, y: 985, w: 24,  d: 90,  h: 28,  baseW: 90,  baseD: 24, rotDeg: 90,  elev: 218, cat: 'util', kind: 'ac_split', hp: 1.5,  label: 'تكييف الأطفال 1.5 حصان', mat: 'white_app', spec: 'تكييف سبليت انفرتر 1.5 حصان — غرفة الأطفال 14.7 م² (ارتفاع 218 سم)' },
-    { id: 'ac_mst',   room: 'master',    x: 1000,y: 668, w: 90,  d: 24,  h: 28,  baseW: 90,  baseD: 24, rotDeg: 0,   elev: 218, cat: 'util', kind: 'ac_split', hp: 1.5,  label: 'تكييف الماستر 1.5 حصان', mat: 'white_app', spec: 'تكييف سبليت انفرتر 1.5 حصان — غرفة الماستر 15.2 م² (ارتفاع 218 سم)' },
 
     // 7. Movable & Deletable Ceiling Lamps, Chandeliers, Linear LEDs & Ceiling Speakers (إضاءة وسماعات السقف)
     { id: 'l_rec_ch',   room: 'reception', x: 534, y: 168, w: 72,  d: 52,  h: 42, elev: 230, cat: 'light', kind: 'lamp_chandelier', label: 'نجفة الصالة (حلقات كريستال)', mat: 'gold_glass', spec: 'إضاءة — نجفة مودرن حلقات ليد كريستال متداخلة بإطار أسود وقرص ذهبي أوسط (مطابقة للصورة)' },
@@ -1739,24 +1735,29 @@ function getPresetDefaultFurniture(preset) {
 
   if (preset === 'preset2') {
     items.push(
-      { id: 'p2_s1', room: 'reception', x: 455, y: 12,  w: 220, d: 84,  h: 78, kind: 'sofa_tufted', backDir: 'n', label: 'كنبة 2.20 (تيد 5)', mat: 'ted5', spec: 'انترية كريمة — كنبة ثلاثية 2.20م تيد 5 طوبي' },
-      { id: 'p2_s2', room: 'reception', x: 708, y: 12,  w: 86,  d: 210, h: 78, kind: 'sofa_tufted', backDir: 'e', label: 'كنبة 2.20 (تيد 3)', mat: 'ted3', spec: 'انترية كريمة — كنبة ثلاثية 2.20م تيد 3 كريمي' },
-      { id: 'p2_f1', room: 'reception', x: 460, y: 235, w: 80,  d: 78,  h: 76, kind: 'fauteuil',    backDir: 's', label: 'فوتيه كريمة',       mat: 'ted3', spec: 'انترية كريمة — فوتيه مودرن تيد 3 رائف' },
-      { id: 'p2_f2', room: 'reception', x: 560, y: 235, w: 80,  d: 78,  h: 76, kind: 'fauteuil',    backDir: 's', label: 'فوتيه كريمة',       mat: 'ted5', spec: 'انترية كريمة — فوتيه مودرن تيد 5 رائف' },
-      { id: 'p2_nt', room: 'reception', x: 525, y: 125, w: 96,  d: 76,  h: 45, kind: 'nested_gold_table', label: 'ترابيزة دهبي', mat: 'gold_glass', spec: 'كمليات — ترابيزتان متداخلتان ذهبي وزجاج' },
-      { id: 'p2_ls', room: 'salon',     x: 12,  y: 1082,w: 396, d: 86,  h: 76, kind: 'sofa_sectional', backDir: 's', roundEnd: 'e', label: 'ركنة عمولة 4م (البا 5)', mat: 'alba5', spec: 'ركنة عمولة 4×2.20م — دوران بالناحيتين وسرير سحارة يفتح للأمام — قماش البا 5/10' },
-      { id: 'p2_lw', room: 'salon',     x: 12,  y: 862, w: 86,  d: 220, h: 76, kind: 'sofa_chaise',    backDir: 'w', roundEnd: 'n', label: 'شيزلونج ركنة 2.20م', mat: 'alba5', spec: 'شيزلونج نهاية دائرية مفتوحة بدون ظهر + ثرو كشمير (مطابق للمصنع)' },
-      { id: 'p2_lt', room: 'salon',     x: 165, y: 945, w: 95,  d: 60,  h: 38, kind: 'coffee_table', label: 'ترابيزة ركنة',     mat: 'alba5', spec: 'ترابيزة وسط مودرن حواف دائرية وفازة' }
+      { id: 'p2_rk1', room: 'reception', x: 450, y: 10,  w: 175, d: 88,  h: 76, kind: 'sofa_sectional', backDir: 'n', roundEnd: 'w', label: 'ركنة جزء 1 (كنبة دوران)',    mat: 'alba5', spec: 'الجزء الأول من الركنة — كنبة بنهاية دائرية وسحارة (قابل للتحريك لوحده)' },
+      { id: 'p2_rk2', room: 'reception', x: 625, y: 10,  w: 170, d: 88,  h: 76, kind: 'sofa_sectional', backDir: 'n',                label: 'ركنة جزء 2 (الزاوية)',      mat: 'alba5', spec: 'الجزء الثاني من الركنة — وحدة الزاوية الوسطية (قابل للتحريك لوحده)' },
+      { id: 'p2_rk3', room: 'reception', x: 705, y: 98,  w: 90,  d: 132, h: 76, kind: 'sofa_chaise',    backDir: 'e', roundEnd: 's', label: 'ركنة جزء 3 (شيزلونج دوران)', mat: 'alba5', spec: 'الجزء الثالث من الركنة — شيزلونج نهاية دائرية مفتوحة بدون ظهر (قابل للتحريك لوحده)' },
+      { id: 'p2_s1',  room: 'salon',     x: 0,   y: 1093,w: 210, d: 82,  h: 78, kind: 'sofa_tufted',    backDir: 's', label: 'كنبة 2.20 (تيد 5)', mat: 'ted5', spec: 'انترية كريمة — كنبة ثلاثية 2.20م تيد 5 طوبي' },
+      { id: 'p2_s2',  room: 'salon',     x: 212, y: 1093,w: 210, d: 82,  h: 78, kind: 'sofa_tufted',    backDir: 'n', label: 'كنبة 2.20 (تيد 3)', mat: 'ted3', spec: 'انترية كريمة — كنبة ثلاثية 2.20م تيد 3 كريمي' },
+      { id: 'p2_f1',  room: 'salon',     x: 349, y: 933, w: 78,  d: 82,  h: 76, kind: 'fauteuil',       backDir: 'w', label: 'فوتيه كريمة 1',     mat: 'ted3', spec: 'انترية كريمة — فوتيه مودرن تيد 3 رائف' },
+      { id: 'p2_f2',  room: 'salon',     x: 10,  y: 928, w: 78,  d: 82,  h: 76, kind: 'fauteuil',       backDir: 'e', label: 'فوتيه كريمة 2',     mat: 'ted5', spec: 'انترية كريمة — فوتيه مودرن تيد 5 رائف' },
+      { id: 'p2_nt1', room: 'salon',     x: 155, y: 922, w: 60,  d: 60,  h: 45, kind: 'round_gold_table', decor: true,  label: 'ترابيزة دهبي كبيرة', mat: 'gold_glass', spec: 'ترابيزة صالون ذهبية كبيرة (60×45 سم) — منفصلة وقابلة للتحريك' },
+      { id: 'p2_nt2', room: 'salon',     x: 198, y: 950, w: 50,  d: 50,  h: 36, kind: 'round_gold_table', decor: false, label: 'ترابيزة دهبي صغيرة', mat: 'gold_glass', spec: 'ترابيزة صالون ذهبية صغيرة (50×36 سم) — بتتفك وتتحرك لوحدها' }
     );
   } else {
     items.push(
-      { id: 'p1_ln', room: 'reception', x: 450, y: 10,  w: 345, d: 88,  h: 76, baseW: 345, baseD: 88,  rotDeg: 0,   kind: 'sofa_sectional', backDir: 'n', roundEnd: 'w', label: 'ركنة عمولة 4م (البا 5)', mat: 'alba5', spec: 'ركنة عمولة 4×2.20م — دوران بالناحيتين وسرير سحارة يفتح للأمام — قماش البا 5/10' },
-      { id: 'p1_le', room: 'reception', x: 705, y: 98,  w: 90,  d: 132, h: 76, baseW: 90,  baseD: 132, rotDeg: 0,   kind: 'sofa_chaise',    backDir: 'e', roundEnd: 's', label: 'شيزلونج 2.20م', mat: 'alba5', spec: 'شيزلونج نهاية دائرية مفتوحة بدون ظهر + ثرو كشمير (مطابق للمصنع)' },
-      { id: 'p1_s1', room: 'salon',     x: 0,   y: 1093,w: 210, d: 82,  h: 78, baseW: 210, baseD: 82,  rotDeg: 0,   kind: 'sofa_tufted',    backDir: 's', label: 'كنبة 2.20 (تيد 5)', mat: 'ted5', spec: 'انترية كريمة — كنبة ثلاثية 2.20م تيد 5 طوبي' },
-      { id: 'p1_s2', room: 'salon',     x: 212, y: 1093,w: 210, d: 82,  h: 78, baseW: 210, baseD: 82,  rotDeg: 180, kind: 'sofa_tufted',    backDir: 'n', label: 'كنبة 2.20 (تيد 3)', mat: 'ted3', spec: 'انترية كريمة — كنبة ثلاثية 2.20م تيد 3 كريمي' },
-      { id: 'p1_f1', room: 'salon',     x: 349, y: 933, w: 78,  d: 82,  h: 76, baseW: 78,  baseD: 82,  rotDeg: 180, kind: 'fauteuil',       backDir: 'w', label: 'فوتيه كريمة',       mat: 'ted3', spec: 'انترية كريمة — فوتيه مودرن تيد 3 رائف' },
-      { id: 'p1_f2', room: 'salon',     x: 10,  y: 928, w: 78,  d: 82,  h: 76, baseW: 78,  baseD: 82,  rotDeg: 180, kind: 'fauteuil',       backDir: 'e', label: 'فوتيه كريمة',       mat: 'ted5', spec: 'انترية كريمة — فوتيه مودرن تيد 5 رائف' },
-      { id: 'p1_nt', room: 'salon',     x: 163, y: 930, w: 96,  d: 76,  h: 45, baseW: 96,  baseD: 76,  rotDeg: 0,   kind: 'nested_gold_table', label: 'ترابيزة دهبي', mat: 'gold_glass', spec: 'كمليات — ترابيزتان متداخلتان ذهبي وزجاج' }
+      // Default: الانتريه بالصالة (مع 2 ترابيزة ذهبية بتتفك) + الركنة 3 أجزاء بالصالون
+      { id: 'p1_s1',  room: 'reception', x: 455, y: 12,  w: 220, d: 84,  h: 78, kind: 'sofa_tufted',    backDir: 'n', label: 'كنبة 2.20 (تيد 5)', mat: 'ted5', spec: 'انترية كريمة — كنبة ثلاثية 2.20م تيد 5 طوبي' },
+      { id: 'p1_s2',  room: 'reception', x: 708, y: 12,  w: 86,  d: 210, h: 78, kind: 'sofa_tufted',    backDir: 'e', label: 'كنبة 2.20 (تيد 3)', mat: 'ted3', spec: 'انترية كريمة — كنبة ثلاثية 2.20م تيد 3 كريمي' },
+      { id: 'p1_f1',  room: 'reception', x: 460, y: 235, w: 80,  d: 78,  h: 76, kind: 'fauteuil',       backDir: 's', label: 'فوتيه كريمة 1',     mat: 'ted3', spec: 'انترية كريمة — فوتيه مودرن تيد 3 رائف' },
+      { id: 'p1_f2',  room: 'reception', x: 560, y: 235, w: 80,  d: 78,  h: 76, kind: 'fauteuil',       backDir: 's', label: 'فوتيه كريمة 2',     mat: 'ted5', spec: 'انترية كريمة — فوتيه مودرن تيد 5 رائف' },
+      { id: 'p1_nt1', room: 'reception', x: 518, y: 118, w: 60,  d: 60,  h: 45, kind: 'round_gold_table', decor: true,  label: 'ترابيزة دهبي كبيرة', mat: 'gold_glass', spec: 'ترابيزة صالون ذهبية كبيرة (60×45 سم) — منفصلة وقابلة للتحريك' },
+      { id: 'p1_nt2', room: 'reception', x: 560, y: 146, w: 50,  d: 50,  h: 36, kind: 'round_gold_table', decor: false, label: 'ترابيزة دهبي صغيرة', mat: 'gold_glass', spec: 'ترابيزة صالون ذهبية صغيرة (50×36 سم) — بتتفك وتتحرك لوحدها' },
+      { id: 'p1_rk1', room: 'salon',     x: 192, y: 1084,w: 220, d: 88,  h: 76, kind: 'sofa_sectional', backDir: 's', roundEnd: 'e', label: 'ركنة جزء 1 (كنبة دوران)',    mat: 'alba5', spec: 'الجزء الأول من الركنة — كنبة بسحارة سرير ونهاية دائرية (قابل للتحريك لوحده)' },
+      { id: 'p1_rk2', room: 'salon',     x: 12,  y: 1084,w: 180, d: 88,  h: 76, kind: 'sofa_sectional', backDir: 's',                label: 'ركنة جزء 2 (الزاوية)',      mat: 'alba5', spec: 'الجزء الثاني من الركنة — وحدة الزاوية الوسطية (قابل للتحريك لوحده)' },
+      { id: 'p1_rk3', room: 'salon',     x: 12,  y: 952, w: 88,  d: 132, h: 76, kind: 'sofa_chaise',    backDir: 'w', roundEnd: 'n', label: 'ركنة جزء 3 (شيزلونج دوران)', mat: 'alba5', spec: 'الجزء الثالث من الركنة — شيزلونج نهاية دائرية مفتوحة بدون ظهر (قابل للتحريك لوحده)' },
+      { id: 'p1_lt',  room: 'salon',     x: 170, y: 940, w: 95,  d: 60,  h: 38, kind: 'coffee_table',   label: 'ترابيزة ركنة',     mat: 'alba5', spec: 'ترابيزة وسط مودرن حواف دائرية وفازة' }
     );
   }
   return items.map(it => Object.assign({ baseW: it.w, baseD: it.d, rotDeg: 0 }, it));
@@ -4132,6 +4133,23 @@ function buildFurnitureGroup3D(it) {
     addMesh(grp, rBox(22, 2, 16, 2), m.ducoWhite, -bw / 2 + 28, 47, -bd / 2 + 28);
     addMesh(grp, new THREE.SphereGeometry(3.8, 14, 14), m.porcelain, -bw / 2 + 23, 51, -bd / 2 + 28);
     addMesh(grp, new THREE.SphereGeometry(3.3, 14, 14), m.gold, -bw / 2 + 33, 50.5, -bd / 2 + 28);
+  } else if (it.kind === 'round_gold_table') {
+    const r = Math.max(14, Math.min(bw, bd) / 2 - 1), th = it.h || 42;
+    const tr = new THREE.Mesh(new THREE.TorusGeometry(r, 1.8, 12, 32), m.gold);
+    tr.rotation.x = Math.PI / 2; tr.position.set(0, th, 0); grp.add(tr);
+    const br = new THREE.Mesh(new THREE.TorusGeometry(r, 1.5, 12, 32), m.gold);
+    br.rotation.x = Math.PI / 2; br.position.set(0, 2, 0); grp.add(br);
+    const gls = new THREE.Mesh(new THREE.CylinderGeometry(r - 1, r - 1, 1.8, 32), m.clearGlass);
+    gls.position.set(0, th, 0); grp.add(gls);
+    for (let a = 0; a < 4; a++) {
+      const ang = (a * Math.PI) / 2 + 0.4;
+      addMesh(grp, new THREE.CylinderGeometry(1.3, 1.3, th - 2, 10), m.gold, Math.cos(ang) * r, th / 2 + 1, Math.sin(ang) * r);
+    }
+    if (it.decor) {
+      addMesh(grp, rBox(20, 2, 14, 2), m.ducoWhite, 0, th + 1.8, 0);
+      addMesh(grp, new THREE.SphereGeometry(3.6, 14, 14), m.porcelain, -5, th + 5.8, 0);
+      addMesh(grp, new THREE.SphereGeometry(3.1, 14, 14), m.gold, 5, th + 5.3, 0);
+    }
   } else if (it.kind === 'coffee_table') {
     addMesh(grp, rBox(bw, it.h, bd, 10), m.ducoCream, 0, it.h / 2, 0);
     // Sleek ribbed ceramic vase + green eucalyptus stems (clean realistic proportions)
@@ -5421,6 +5439,10 @@ function draw2DFurnitureCAD(isBlueprint, showFurn = true, showUtils = true) {
 
     if (it.kind === 'pouf' || it.kind === 'decor_plant') {
       ctx.beginPath(); ctx.ellipse(bw / 2, bd / 2, bw / 2, bd / 2, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    } else if (it.kind === 'round_gold_table') {
+      const rr = Math.max(8, Math.min(bw, bd) / 2 - 1);
+      ctx.beginPath(); ctx.arc(bw / 2, bd / 2, rr, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(bw / 2, bd / 2, rr - 3.5, 0, Math.PI * 2); ctx.stroke();
     } else if (it.kind === 'nested_gold_table') {
       ctx.beginPath(); ctx.arc(30, 30, 28, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       ctx.beginPath(); ctx.arc(68, 50, 24, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
@@ -6836,13 +6858,13 @@ window.toggleGyroLook = async function() {
 const APT_HOTSPOTS = [
   { num: 1,  id: 'l_rec_ch',  title: 'نجفة الكريستال',      y: 235 },
   { num: 2,  id: 'd_buffet',  title: 'حائط TV + بوفيه زمردة', y: 125 },
-  { num: 3,  id: 'p1_ln',     altId: 'p2_s1', title: 'ركنة عمولة 4م', y: 68 },
+  { num: 3,  id: 'p1_s1',     altId: 'p2_rk1', title: 'انترية كريمة / الركنة (3 أجزاء)', y: 68 },
   { num: 4,  id: 'd_table',   title: 'سفرة زمردة 180سم',    y: 88 },
   { num: 5,  id: 'k_stove',   title: 'مطبخ المهندس',        y: 115 },
   { num: 6,  id: 'b_shower',  title: 'حمام وسيراميك خفيف', y: 110 },
   { num: 7,  id: 'm_ward',    title: 'دولاب ماستر بلازا 3م', y: 145 },
   { num: 8,  id: 'kd_bed1',   title: 'غرفة أطفال خفرع',     y: 78 },
-  { num: 9,  id: 'ac_rec',    title: 'تكييف انفرتر 2.25HP', y: 225 },
+  { num: 9,  id: 'p1_nt1',    altId: 'p2_nt1', title: 'ترابيزات الصالون الذهبية (2 منفصلة)', y: 52 },
   { num: 10, id: 'u_elec',    title: 'لوحة الكهرباء MEP',   y: 155 }
 ];
 
@@ -6963,9 +6985,9 @@ function updateBOMCalculator() {
         <div class="bom-s">${b.spots} سبوت • ${b.chandeliers} نجفة</div>
       </div>
       <div class="bom-stat">
-        <div class="bom-k">❄️ تكييفات + صوت</div>
-        <div class="bom-v">${b.acUnits} وحدات (${b.acTotalHp} حصان)</div>
-        <div class="bom-s">${b.speakers} سماعات • ${b.mepCount} نقطة MEP</div>
+        <div class="bom-k">🔊 صوتيات + MEP</div>
+        <div class="bom-v">${b.speakers} سماعات سقف</div>
+        <div class="bom-s">${b.mepCount} نقطة كهرباء MEP</div>
       </div>
       <div class="bom-stat">
         <div class="bom-k">🎨 دهانات (+وجهين)</div>
