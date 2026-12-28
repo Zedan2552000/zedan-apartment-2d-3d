@@ -1495,7 +1495,7 @@
 // ============================================================================
 // 1. PARAMETRIC APARTMENT GEOMETRY (SINGLE SOURCE OF TRUTH)
 // ============================================================================
-const STORAGE_KEY = 'zedan_apt_v9';
+const STORAGE_KEY = 'zedan_apt_v10';
 const READ_ONLY_MODE = true;
 
 const APT = {
@@ -1677,7 +1677,8 @@ function getPresetDefaultFurniture(preset) {
     { id: 'b_sink',   room: 'bath',      x: 192, y: 500, w: 46,  d: 65,  h: 82,  baseW: 65,  baseD: 46,  rotDeg: 90,  kind: 'vanity',   label: 'وحدة حوض',    mat: 'white_app',    spec: 'حوض بورسلين بخزانة جوزي ومراية ليد' },
     { id: 'b_wc',     room: 'bath',      x: 88,  y: 475, w: 55,  d: 50,  h: 78,  baseW: 50,  baseD: 55,  rotDeg: 90,  kind: 'wc',       label: 'قاعدة WC',    mat: 'white_app',    spec: 'مرحاض بورسلين بصندوق طرد مزدوج' },
     { id: 'b_shower', room: 'bath',      x: 12,  y: 555, w: 135, d: 115, h: 195, baseW: 135, baseD: 115, rotDeg: 0,   kind: 'shower',   label: 'كابينة شاور',  mat: 'white_app',    spec: 'بانيو / شاور بزجاج سيكوريت ودش مطري' },
-    { id: 'shoe',     room: 'stairwell', x: 756, y: 491, w: 38,  d: 100, h: 108, baseW: 100, baseD: 38,  rotDeg: 270, kind: 'shoe_cab', label: 'جزامة مودرن', mat: 'walnut_white', spec: 'كمليات العقد — خشب جوزي × أبيض دوكو وأرفف (على السلم)' },
+    { id: 'shoe',     room: 'entry',     x: 376, y: 455, w: 38,  d: 100, h: 108, baseW: 100, baseD: 38,  rotDeg: 270, kind: 'shoe_cab', label: 'جزامة مودرن', mat: 'walnut_white', spec: 'جزامة مودرن خشب جوزي × أبيض دوكو أسفل لوحة الكهرباء بالمدخل (مطابقة للفيديو وقابلة للتحريك)' },
+    { id: 'm_mirr_cor', room: 'entry',   x: 251, y: 485, w: 8,   d: 76,  h: 76,  baseW: 76,  baseD: 8,   rotDeg: 270, elev: 118, kind: 'wall_mirror_round', label: 'مراية المدخل الدائرية', mat: 'walnut', spec: 'مراية حائط دائرية بإطار خشب جوزي بالمدخل (مطابقة للفيديو وقابلة للتحريك)' },
 
     // 3. Master (نوم بلازا) & Arch Mirror moved to Reception East Wall
     { id: 'm_ward',   room: 'master',    x: 872, y: 865, w: 60,  d: 300, h: 222, kind: 'wardrobe_plaza',    label: 'دولاب بلازا 3م',   mat: 'plaza_oak', spec: 'نوم بلازا — 6 ضلف (قشرة أرو + دوكو بني سادة)' },
@@ -2956,6 +2957,7 @@ function buildPBRMaterials() {
     acDisplay:  new THREE.MeshStandardMaterial({ map: acDisplayTex, emissive: 0x38bdf8, emissiveMap: acDisplayTex, emissiveIntensity: 1.5, roughness: 0.16 }),
     oak:        new THREE.MeshStandardMaterial({ map: oakTex, normalMap: oakNorm, normalScale: new THREE.Vector2(0.32, 0.32), roughness: 0.38, metalness: 0.05 }),
     walnut:     new THREE.MeshStandardMaterial({ map: walnutTex, normalMap: walnutNorm, normalScale: new THREE.Vector2(0.35, 0.35), roughness: 0.32, metalness: 0.06 }),
+    walnutGloss:new THREE.MeshStandardMaterial({ map: walnutTex, normalMap: walnutNorm, normalScale: new THREE.Vector2(0.26, 0.26), color: 0x562b17, roughness: 0.17, metalness: 0.08 }),
     doorMain:   new THREE.MeshStandardMaterial({ map: honeyOakTex, normalMap: oakNorm, normalScale: new THREE.Vector2(0.30, 0.30), roughness: 0.24, metalness: 0.08 }),
     // Upgraded from real iCloud doors (IMG_9097-9100): high-gloss deep mahogany leaf
     doorWood:   new THREE.MeshStandardMaterial({ map: walnutTex, normalMap: walnutNorm, normalScale: new THREE.Vector2(0.28, 0.28), color: 0x4a1c14, roughness: 0.16, metalness: 0.09 }),
@@ -3791,11 +3793,12 @@ function buildFurnitureGroup3D(it) {
       addMesh(grp, rBox(2.5, it.h - 32, closedD / 2 - 2, 1), m.ducoWhite, -bw / 2 - 0.6, (it.h - 32) / 2 + 4, -bd / 2 + closedD * 0.75);
     }
   } else if (it.kind === 'wardrobe_plaza') {
-    addMesh(grp, rBox(bw - 3, it.h, bd, 1.5), m.walnut, -1, it.h / 2, 0);
+    // Real Video Match (2:51, 3:32): Glossy dark reddish-walnut 6 flush doors + gold handles
+    addMesh(grp, rBox(bw - 3, it.h, bd, 1.5), m.walnutGloss, -1, it.h / 2, 0);
     const doorW = (bd - 10) / 6;
     for (let i = 0; i < 6; i++) {
       const dz = -bd / 2 + 5 + doorW * (i + 0.5) + i * 0.8;
-      addMesh(grp, rBox(3.5, it.h - 6, doorW - 1.2, 1), i < 3 ? m.oak : m.ducoTaupe, bw / 2 - 1, it.h / 2, dz);
+      addMesh(grp, rBox(3.5, it.h - 6, doorW - 1.2, 1), m.walnutGloss, bw / 2 - 1, it.h / 2, dz);
       const hOffset = (i % 2 === 0) ? (doorW * 0.34) : (-doorW * 0.34);
       addMesh(grp, new THREE.BoxGeometry(2.2, 34, 1.6), m.gold, bw / 2 + 1.2, 112, dz + hOffset);
     }
@@ -3858,25 +3861,23 @@ function buildFurnitureGroup3D(it) {
     addMesh(grp, new THREE.BoxGeometry(bw, 66, 6), m.manara, 0, it.h + 33, bd / 2 - 3);
     addMesh(grp, new THREE.BoxGeometry(bw - 14, 54, 2), m.mirror, 0, it.h + 33, bd / 2 - 6.5);
   } else if (it.kind === 'dresser_plaza') {
-    // Factory Plaza Dresser (2b2d1f74.JPG): Left 3 flush drawers + smooth oak waterfall + deep 11cm tray mirror flush on desk
-    addMesh(grp, rBox(50, it.h - 6, bd - 2, 2), m.ducoCream, -bw / 2 + 25, (it.h - 6) / 2, -0.5);
+    // Real Video Match (3:04, 3:18): White lacquer base drawers + glossy dark walnut top & rounded mirror frame
+    addMesh(grp, rBox(50, it.h - 6, bd - 2, 2), m.ducoWhite, -bw / 2 + 25, (it.h - 6) / 2, -0.5);
     const drH = (it.h - 11) / 3;
     for (let d = 0; d < 3; d++) {
-      addMesh(grp, rBox(48, drH - 0.8, 2.2, 1), m.ducoCream, -bw / 2 + 25, 3 + drH * (d + 0.5), bd / 2 - 0.2);
+      addMesh(grp, rBox(48, drH - 0.8, 2.2, 1), m.ducoWhite, -bw / 2 + 25, 3 + drH * (d + 0.5), bd / 2 - 0.2);
     }
-    // Smooth oak waterfall top & rounded right leg
-    addMesh(grp, rBox(bw - 10, 5.5, bd, 1.5), m.oak, -5, it.h - 2.75, 0);
-    const wfCurve = new THREE.Mesh(new THREE.CylinderGeometry(5, 5, bd, 18), m.oak);
+    addMesh(grp, rBox(bw - 10, 5.5, bd, 1.5), m.walnutGloss, -5, it.h - 2.75, 0);
+    const wfCurve = new THREE.Mesh(new THREE.CylinderGeometry(5, 5, bd, 18), m.walnutGloss);
     wfCurve.rotation.x = Math.PI / 2; wfCurve.position.set(bw / 2 - 5, it.h - 5, 0); wfCurve.castShadow = true; grp.add(wfCurve);
-    addMesh(grp, rBox(5.5, it.h - 5, bd, 1.5), m.oak, bw / 2 - 2.75, (it.h - 5) / 2, 0);
-    // Deep-framed 11cm rounded-corner oak tray mirror resting directly flush atop desk
+    addMesh(grp, rBox(5.5, it.h - 5, bd, 1.5), m.walnutGloss, bw / 2 - 2.75, (it.h - 5) / 2, 0);
     const mw = 94, mh = 62, md = 11, mz = -bd / 2 + 7;
-    addMesh(grp, rBox(mw, 3.2, md, 1.5), m.oak, 2, it.h + 1.6, mz);
-    addMesh(grp, rBox(mw, 3.2, md, 1.5), m.oak, 2, it.h + mh - 1.6, mz);
-    addMesh(grp, rBox(3.2, mh, md, 1.5), m.oak, 2 - mw / 2 + 1.6, it.h + mh / 2, mz);
-    addMesh(grp, rBox(3.2, mh, md, 1.5), m.oak, 2 + mw / 2 - 1.6, it.h + mh / 2, mz);
-    addMesh(grp, new THREE.BoxGeometry(mw - 4, mh - 4, 2), m.oak, 2, it.h + mh / 2, mz - 3.5);
-    addMesh(grp, new THREE.BoxGeometry(mw - 7, mh - 7, 1.4), m.mirror, 2, it.h + mh / 2, mz - 1.6);
+    addMesh(grp, rBox(mw, 3.8, md, 1.8), m.walnutGloss, 2, it.h + 1.9, mz);
+    addMesh(grp, rBox(mw, 3.8, md, 1.8), m.walnutGloss, 2, it.h + mh - 1.9, mz);
+    addMesh(grp, rBox(3.8, mh, md, 1.8), m.walnutGloss, 2 - mw / 2 + 1.9, it.h + mh / 2, mz);
+    addMesh(grp, rBox(3.8, mh, md, 1.8), m.walnutGloss, 2 + mw / 2 - 1.9, it.h + mh / 2, mz);
+    addMesh(grp, new THREE.BoxGeometry(mw - 4, mh - 4, 2), m.walnutGloss, 2, it.h + mh / 2, mz - 3.5);
+    addMesh(grp, new THREE.BoxGeometry(mw - 8, mh - 8, 1.4), m.mirror, 2, it.h + mh / 2, mz - 1.6);
   } else if (it.kind === 'dresser_kids') {
     addMesh(grp, rBox(bw, it.h, bd, 2), m.manara, 0, it.h / 2, 0);
     addMesh(grp, rBox(3, it.h - 10, bd - 10, 1.5), m.ducoCream, bw / 2 + 0.5, it.h / 2, 0);
@@ -3907,24 +3908,33 @@ function buildFurnitureGroup3D(it) {
       addMesh(mGrp, rBox(36, 158, 2, 4), m.mirror, 0, 85, 2.2);
     }
     grp.add(mGrp);
+  } else if (it.kind === 'wall_mirror_round') {
+    const rr = Math.max(18, (it.h || 76) / 2);
+    const frameRing = new THREE.Mesh(new THREE.TorusGeometry(rr, 2.2, 12, 36), m.walnutGloss);
+    frameRing.position.set(0, rr, 0); grp.add(frameRing);
+    const backDisc = new THREE.Mesh(new THREE.CylinderGeometry(rr, rr, 1.8, 36), m.walnutGloss);
+    backDisc.rotation.x = Math.PI / 2; backDisc.position.set(0, rr, -0.6); grp.add(backDisc);
+    const glassDisc = new THREE.Mesh(new THREE.CylinderGeometry(rr - 1.8, rr - 1.8, 1.2, 36), m.mirror);
+    glassDisc.rotation.x = Math.PI / 2; glassDisc.position.set(0, rr, 0.8); grp.add(glassDisc);
   } else if (it.kind === 'buffet') {
-    // Factory Zemerda 2m Sideboard (ac9f4349.JPG): Right/West 4 flush cream floating doors + Left/East open trapezoidal oak bay
+    // Real Video Match (5:08, 5:22): Glossy dark walnut body/top + 4 flush pure white doors + glass angled corner door
     const openW = bw * 0.23, cabW = bw - openW, cabCx = -openW / 2, openCx = bw / 2 - openW / 2;
-    addMesh(grp, new THREE.BoxGeometry(5, 14, bd - 10), m.oak, cabCx - cabW * 0.34, 7, 0);
-    addMesh(grp, new THREE.BoxGeometry(5, 14, bd - 10), m.oak, cabCx + cabW * 0.34, 7, 0);
-    addMesh(grp, rBox(cabW, it.h - 14, bd, 2), m.oak, cabCx, 14 + (it.h - 14) / 2, 0);
+    addMesh(grp, new THREE.BoxGeometry(5, 14, bd - 10), m.walnutGloss, cabCx - cabW * 0.34, 7, 0);
+    addMesh(grp, new THREE.BoxGeometry(5, 14, bd - 10), m.walnutGloss, cabCx + cabW * 0.34, 7, 0);
+    addMesh(grp, rBox(cabW, it.h - 14, bd, 2), m.walnutGloss, cabCx, 14 + (it.h - 14) / 2, 0);
     const dw = (cabW - 4) / 4;
     for (let i = 0; i < 4; i++) {
       const dx = -bw / 2 + 2 + dw * (i + 0.5);
-      addMesh(grp, rBox(dw - 0.6, it.h - 18, 2.2, 0.8), m.ducoCream, dx, 14 + (it.h - 14) / 2, -bd / 2 - 0.5);
+      addMesh(grp, rBox(dw - 0.6, it.h - 18, 2.2, 0.8), m.ducoWhite, dx, 14 + (it.h - 14) / 2, -bd / 2 - 0.5);
       addMesh(grp, new THREE.BoxGeometry(1.4, 16, 1.5), m.blackMetal, dx + (i % 2 === 0 ? dw * 0.36 : -dw * 0.36), 52, -bd / 2 - 1.6);
     }
-    // Open angled trapezoidal display bay on viewer's left (+X) with slightly stepped raised corner top
-    addMesh(grp, rBox(openW, 5, bd, 1.5), m.oak, openCx, 2.5, 0);
-    addMesh(grp, rBox(3.5, it.h, bd, 1), m.oak, bw / 2 - openW + 1.5, it.h / 2, 0);
-    addMesh(grp, rBox(openW + 10, 4.5, bd + 1, 1.5), m.oak, openCx - 4, it.h + 1.5, 0);
-    const slant = addMesh(grp, rBox(4.2, it.h + 2, bd - 1, 1.2), m.oak, bw / 2 - 3.5, it.h / 2 + 1, 0);
+    addMesh(grp, rBox(openW, 5, bd, 1.5), m.walnutGloss, openCx, 2.5, 0);
+    addMesh(grp, rBox(3.5, it.h, bd, 1), m.walnutGloss, bw / 2 - openW + 1.5, it.h / 2, 0);
+    addMesh(grp, rBox(openW + 10, 4.5, bd + 1, 1.5), m.walnutGloss, openCx - 4, it.h + 1.5, 0);
+    const slant = addMesh(grp, rBox(4.2, it.h + 2, bd - 1, 1.2), m.walnutGloss, bw / 2 - 3.5, it.h / 2 + 1, 0);
     slant.rotation.z = -0.10;
+    addMesh(grp, new THREE.BoxGeometry(openW - 6, it.h - 12, 1.6), m.clearGlass, openCx, it.h / 2, -bd / 2 + 1.2, false, false);
+    addMesh(grp, new THREE.BoxGeometry(openW - 6, 1.8, bd - 6), m.clearGlass, openCx, it.h * 0.52, 0, false, false);
 
     // Luxury TV Feature Wall Behind Zemerda Buffet & Samsung 55" (Wood Slats + Carrara Marble + Cove LED)
     if (tvBackdropStyle !== 'plain') {
@@ -3963,14 +3973,13 @@ function buildFurnitureGroup3D(it) {
     gl.tvScreenMesh = scr;
     addMesh(grp, new THREE.BoxGeometry(10, 1.2, 0.8), m.inox, 0, tvY - 34.7, bd / 2 - 3.8, false, false);
   } else if (it.kind === 'niche_glass' || it.kind === 'glass_tall') {
-    // Factory Zemerda Niche (8da5426f.JPG): Rounded cream outer columns + slim matte-black aluminum door frame + 4 lit shelves
-    addMesh(grp, rBox(bw, 7, bd, 3), m.walnut, 0, 3.5, 0);
-    addMesh(grp, rBox(bw, 7, bd, 3), m.walnut, 0, it.h - 3.5, 0);
-    addMesh(grp, rBox(13, it.h - 14, bd, 6), m.ducoCream, -bw / 2 + 6.5, it.h / 2, 0);
-    addMesh(grp, rBox(13, it.h - 14, bd, 6), m.ducoCream, bw / 2 - 6.5, it.h / 2, 0);
-    addMesh(grp, new THREE.BoxGeometry(bw - 6, it.h - 14, 3), m.walnut, 0, it.h / 2, -bd / 2 + 2);
-    // Matte-black aluminum frame perimeter + center mullion + clear glass
-    const frZ = bd / 2 - 1.5, frW = bw - 26, frH = it.h - 16;
+    // Real Video Match (4:40): Dark walnut outer frame + glass shelves + black/walnut trim
+    addMesh(grp, rBox(bw, 7, bd, 3), m.walnutGloss, 0, 3.5, 0);
+    addMesh(grp, rBox(bw, 7, bd, 3), m.walnutGloss, 0, it.h - 3.5, 0);
+    addMesh(grp, rBox(10, it.h - 14, bd, 3), m.walnutGloss, -bw / 2 + 5, it.h / 2, 0);
+    addMesh(grp, rBox(10, it.h - 14, bd, 3), m.walnutGloss, bw / 2 - 5, it.h / 2, 0);
+    addMesh(grp, new THREE.BoxGeometry(bw - 6, it.h - 14, 3), m.walnutGloss, 0, it.h / 2, -bd / 2 + 2);
+    const frZ = bd / 2 - 1.5, frW = bw - 20, frH = it.h - 16;
     addMesh(grp, new THREE.BoxGeometry(frW, 2.2, 2.6), m.blackMetal, 0, 8 + frH - 1.1, frZ);
     addMesh(grp, new THREE.BoxGeometry(frW, 2.2, 2.6), m.blackMetal, 0, 8 + 1.1, frZ);
     addMesh(grp, new THREE.BoxGeometry(2.2, frH, 2.6), m.blackMetal, -frW / 2 + 1.1, it.h / 2, frZ);
@@ -3979,24 +3988,24 @@ function buildFurnitureGroup3D(it) {
     addMesh(grp, new THREE.BoxGeometry(frW - 4, frH - 4, 1.4), m.clearGlass, 0, it.h / 2, frZ, false, false);
     for (const sy of [42, 82, 122, 162]) {
       if (sy < it.h - 20) {
-        addMesh(grp, new THREE.BoxGeometry(bw - 24, 2.0, bd - 8), m.oak, 0, sy, 0);
-        addMesh(grp, new THREE.BoxGeometry(bw - 28, 1.2, 2.8), m.ledWarm, 0, sy + 32, -bd / 2 + 6, false, false);
+        addMesh(grp, new THREE.BoxGeometry(bw - 22, 1.6, bd - 8), m.clearGlass, 0, sy, 0, false, false);
+        addMesh(grp, new THREE.BoxGeometry(bw - 26, 1.2, 2.8), m.ledWarm, 0, sy + 32, -bd / 2 + 6, false, false);
         const vase = new THREE.Mesh(new THREE.CylinderGeometry(3.6, 4.8, 12, 14), sy === 82 || sy === 162 ? m.gold : m.porcelain);
         vase.position.set(sy === 82 ? -10 : 9, sy + 7, 0); grp.add(vase);
       }
     }
   } else if (it.kind === 'dining_6') {
-    // Factory Zemerda Oval Dining Top (a2ee6833.JPG, 398fb109.JPG): oak-walnut grain top + beveled walnut under-rim
+    // Real Video Match (0:20, 4:54): Glossy dark walnut oval tabletop + crisp white pedestal base
     const rad = bw / 2, straightD = Math.max(10, bd - bw);
-    addMesh(grp, rBox(44, 5, 86, 4), m.ducoCream, 0, 2.5, 0);
-    const l1 = addMesh(grp, rBox(16, 68, 22, 3), m.ducoCream, 0, 36, -18); l1.rotation.x = 0.18;
-    const l2 = addMesh(grp, rBox(14, 68, 20, 3), m.walnut, 0, 36, 18); l2.rotation.x = -0.18;
-    addMesh(grp, new THREE.BoxGeometry(bw, 3.2, straightD), m.oak, 0, it.h - 1.6, 0);
-    addMesh(grp, new THREE.BoxGeometry(bw - 3, 2.2, straightD - 1), m.walnut, 0, it.h - 4.2, 0);
+    addMesh(grp, rBox(44, 5, 86, 4), m.ducoWhite, 0, 2.5, 0);
+    const l1 = addMesh(grp, rBox(16, 68, 22, 3), m.ducoWhite, 0, 36, -18); l1.rotation.x = 0.18;
+    const l2 = addMesh(grp, rBox(14, 68, 20, 3), m.ducoWhite, 0, 36, 18); l2.rotation.x = -0.18;
+    addMesh(grp, new THREE.BoxGeometry(bw, 3.2, straightD), m.walnutGloss, 0, it.h - 1.6, 0);
+    addMesh(grp, new THREE.BoxGeometry(bw - 3, 2.2, straightD - 1), m.ducoWhite, 0, it.h - 4.2, 0);
     for (const sz of [-straightD / 2, straightD / 2]) {
-      const cap = new THREE.Mesh(new THREE.CylinderGeometry(rad, rad, 3.2, 30), m.oak);
+      const cap = new THREE.Mesh(new THREE.CylinderGeometry(rad, rad, 3.2, 30), m.walnutGloss);
       cap.position.set(0, it.h - 1.6, sz); cap.castShadow = true; grp.add(cap);
-      const bev = new THREE.Mesh(new THREE.CylinderGeometry(rad, rad - 2.2, 2.2, 30), m.walnut);
+      const bev = new THREE.Mesh(new THREE.CylinderGeometry(rad, rad - 2.2, 2.2, 30), m.ducoWhite);
       bev.position.set(0, it.h - 4.2, sz); grp.add(bev);
     }
     addMesh(grp, rBox(22, 2, 46, 3), m.carrara, 0, it.h + 1, 0);
@@ -5439,6 +5448,10 @@ function draw2DFurnitureCAD(isBlueprint, showFurn = true, showUtils = true) {
 
     if (it.kind === 'pouf' || it.kind === 'decor_plant') {
       ctx.beginPath(); ctx.ellipse(bw / 2, bd / 2, bw / 2, bd / 2, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    } else if (it.kind === 'wall_mirror_round') {
+      roundRect(ctx, 0, 0, bw, bd, 3, true, true);
+      ctx.fillStyle = isBlueprint ? '#38bdf8' : '#e0f2fe';
+      ctx.fillRect(4, bd * 0.2, bw - 8, bd * 0.6);
     } else if (it.kind === 'round_gold_table') {
       const rr = Math.max(8, Math.min(bw, bd) / 2 - 1);
       ctx.beginPath(); ctx.arc(bw / 2, bd / 2, rr, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
@@ -7046,6 +7059,7 @@ window.exportBOMReport = function() {
   updateBOMCalculator();
   toggleHotspots(showHotspots);
   ensureFXLoop();
+  if (!READ_ONLY_MODE && !editMode) toggleEditMode();
   document.addEventListener('fullscreenchange', () => resizeCanvas());
   if (typeof THREE === 'undefined' && window.__loadThreeCDN && window.__threeStatus !== 'software_3d') {
     window.__loadThreeCDN(false);
