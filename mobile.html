@@ -968,7 +968,6 @@
     body.mobile-ui .walk-room-badge {
       display: none !important;
     }
-    body.readonly-mode #editModeBtn,
     body.readonly-mode #floatingQuickDock,
     body.readonly-mode #editorCard {
       display: none !important;
@@ -1061,7 +1060,7 @@
     </div>
 
     <div class="actions">
-      <button class="btn" id="editModeBtn" onclick="toggleEditMode()">✏️ وضع التعديل</button>
+      <button class="btn" id="editModeBtn" onclick="toggleEditMode()">✏️ تفعيل التعديل</button>
       <button class="btn" id="ceilToggleBtn" onclick="toggleCeilingOverlay()" title="إظهار / إخفاء الليد والسماعات والسبوتات في 2D و 3D">💡 السقف والليد</button>
       <button class="btn" id="rulerToggleBtn" onclick="toggleRuler()">📏 المسطرة</button>
       <button class="btn btn-icon" id="cinemaModeBtn" onclick="toggleCinemaMode()" title="وضع السينما — إخفاء القوائم (Esc)">👁️</button>
@@ -1496,7 +1495,8 @@
 // 1. PARAMETRIC APARTMENT GEOMETRY (SINGLE SOURCE OF TRUTH)
 // ============================================================================
 const STORAGE_KEY = 'zedan_apt_v10';
-const READ_ONLY_MODE = true;
+const PUBLIC_SHOWCASE = true;
+let READ_ONLY_MODE = true;
 
 const APT = {
   W: 1300,
@@ -2588,16 +2588,36 @@ function importEditsJSON(input) {
 }
 
 window.toggleEditMode = function() {
-  if (READ_ONLY_MODE) { editMode = false; return; }
   editMode = !editMode;
+  if (editMode) {
+    READ_ONLY_MODE = false;
+    document.body.classList.remove('readonly-mode');
+    if (currentMode === 'walk') setMode('3d');
+    if (typeof showToast === 'function') showToast('✅ وضع التعديل نشط — اسحب أي قطعة عفش أو باب أو حائط لتحريكه');
+  } else {
+    selectedItem = null; selectedDoor = null; selectedWall = null;
+    if (PUBLIC_SHOWCASE) {
+      READ_ONLY_MODE = true;
+      document.body.classList.add('readonly-mode');
+    }
+    showInspector(null);
+  }
   const btn = document.getElementById('editModeBtn');
   const card = document.getElementById('editorCard');
   const badge = document.getElementById('editBadgeState');
-  btn.classList.toggle('edit-active', editMode);
-  btn.textContent = editMode ? '✅ التعديل نشط' : '✏️ وضع التعديل';
-  card.classList.toggle('editor-highlight', editMode);
-  badge.textContent = editMode ? 'نشط ✏️' : 'معاينة';
-  badge.style.color = editMode ? '#10b981' : '#94a3b8';
+  const fab = document.getElementById('mobileDrawerFab');
+  if (btn) {
+    btn.classList.toggle('edit-active', editMode);
+    btn.textContent = editMode ? '✅ التعديل نشط' : '✏️ تفعيل التعديل';
+  }
+  if (card) card.classList.toggle('editor-highlight', editMode);
+  if (badge) {
+    badge.textContent = editMode ? 'نشط ✏️' : 'معاينة';
+    badge.style.color = editMode ? '#10b981' : '#94a3b8';
+  }
+  if (fab && !document.getElementById('studioSidebar')?.classList.contains('drawer-open')) {
+    fab.textContent = READ_ONLY_MODE ? '🧭 الغرف والجولة' : '⚙️ الأدوات والمحرر';
+  }
   canvas.style.cursor = editMode ? 'grab' : 'default';
   if (gl && gl.doorHitGroup) {
     gl.doorHitGroup.children.forEach(m => {
@@ -6498,10 +6518,10 @@ window.setMobileUIMode = function(enable) {
   if (sw) {
     if (enable) {
       sw.textContent = '🖥️ النسخة العادية';
-      sw.href = READ_ONLY_MODE ? './index.html?desktop=1' : './Zedan_Apartment_2D_3D_Studio.html?desktop=1';
+      sw.href = PUBLIC_SHOWCASE ? './index.html?desktop=1' : './Zedan_Apartment_2D_3D_Studio.html?desktop=1';
     } else {
       sw.textContent = '📱 نسخة التلفون';
-      sw.href = READ_ONLY_MODE ? './mobile.html' : './Zedan_Apartment_Mobile.html';
+      sw.href = PUBLIC_SHOWCASE ? './mobile.html' : './Zedan_Apartment_Mobile.html';
     }
   }
   resizeCanvas();
