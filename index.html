@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>جولة 3D تفاعلية — شقة م. زيدان (عرض وتجول فقط)</title>
+  <link rel="icon" href="data:," />
+  <title>جولة شقة م. زيدان (3D Showcase) — NOVA ARCH 9.0</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&family=Outfit:wght@500;700;800&display=swap" rel="stylesheet">
@@ -443,36 +444,239 @@
     body.capture-mode .hud-bottom,
     body.capture-mode .walk-room-badge,
     body.capture-mode #walkControlsHUD,
-    body.capture-mode .zoom-controls { display: none !important; }
+    body.capture-mode .zoom-controls,
+    body.capture-mode #hotspotLayer,
+    body.capture-mode #splitWipeBar { display: none !important; }
     body.capture-mode aside { width: 340px; }
     body.capture-mode .controls-only { display: none !important; }
 
+    /* Cinema Mode (Hide All HUDs) */
+    body.cinema-mode header,
+    body.cinema-mode aside,
+    body.cinema-mode .tabs,
+    body.cinema-mode .floating-dock,
+    body.cinema-mode .mobile-drawer-fab,
+    body.cinema-mode #walkControlsHUD,
+    body.cinema-mode .zoom-controls,
+    body.cinema-mode .hud-bottom,
+    body.cinema-mode .walk-room-badge,
+    body.cinema-mode .ruler-status,
+    body.cinema-mode #hotspotLayer,
+    body.cinema-mode #splitWipeBar { display: none !important; }
+    body.cinema-mode .workspace { height: 100dvh !important; padding-bottom: 0 !important; }
+    .cinema-exit-pill {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 65;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      background: rgba(8, 13, 26, 0.88);
+      border: 1px solid rgba(56, 189, 248, 0.55);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      color: #f8fafc;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+    }
+    body.cinema-mode .cinema-exit-pill { display: inline-flex; }
+
+    /* Floating Toast Notification */
+    .studio-toast {
+      position: absolute;
+      top: 66px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-8px);
+      z-index: 55;
+      background: rgba(8, 13, 26, 0.92);
+      border: 1px solid rgba(56, 189, 248, 0.55);
+      backdrop-filter: blur(16px);
+      color: #e0f2fe;
+      padding: 7px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+      white-space: nowrap;
+      max-width: 90vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .studio-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Closeable Inspector Card */
+    .inspector-card { pointer-events: auto !important; padding-left: 34px !important; }
+    .ins-close {
+      position: absolute;
+      top: 7px;
+      left: 8px;
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: rgba(239, 68, 68, 0.18);
+      border: 1px solid rgba(248, 113, 113, 0.45);
+      color: #fecaca;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+    .ins-close:hover { background: rgba(239, 68, 68, 0.4); color: #fff; }
+
+    /* Numbered Ring Interactive Hotspots (Inspired by Cinematic 3D Reel) */
+    #hotspotLayer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 16;
+      overflow: hidden;
+    }
+    .hotspot-pin {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(8, 13, 26, 0.86);
+      border: 1px solid rgba(56, 189, 248, 0.55);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: #f8fafc;
+      padding: 3px 9px 3px 5px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 10.5px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45), 0 0 12px rgba(56, 189, 248, 0.25);
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+      white-space: nowrap;
+    }
+    .hotspot-pin:hover {
+      transform: translate(-50%, -50%) scale(1.08);
+      border-color: #fbbf24;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6), 0 0 16px rgba(251, 191, 36, 0.45);
+      z-index: 19;
+    }
+    .hotspot-ring {
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #0284c7, #06b6d4);
+      border: 1.5px solid #bae6fd;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    body.mobile-ui .hotspot-pin { padding: 2px 6px 2px 3px; font-size: 9.5px; }
+    body.mobile-ui .hotspot-pin .hs-lbl { display: none; }
+
+    /* Glowing Split-Screen Wipe Bar (Before/After Bare Shell vs Furnished) */
+    #splitWipeBar {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 3px;
+      background: linear-gradient(180deg, #38bdf8, #fde047, #38bdf8);
+      box-shadow: 0 0 16px #38bdf8, 0 0 28px rgba(251, 191, 36, 0.75);
+      z-index: 25;
+      display: none;
+      pointer-events: none;
+    }
+    .split-wipe-handle {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      background: rgba(8, 13, 26, 0.92);
+      border: 2px solid #7dd3fc;
+      color: #fde047;
+      font-size: 14px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: ew-resize;
+      pointer-events: auto;
+      touch-action: none;
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.65);
+      user-select: none;
+    }
+    .split-wipe-tag {
+      position: absolute;
+      top: 58px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 800;
+      background: rgba(8, 13, 26, 0.86);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #f8fafc;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    .split-wipe-tag.left-tag { right: 12px; color: #fde047; }
+    .split-wipe-tag.right-tag { left: 12px; color: #7dd3fc; }
+
+    /* Compact 360 Virtual Touch Joystick HUD */
     #walkControlsHUD {
       position: absolute;
       bottom: 58px;
       left: 14px;
       background: rgba(9, 14, 26, 0.88);
-      border: 1px solid rgba(56, 189, 248, 0.28);
+      border: 1px solid rgba(56, 189, 248, 0.30);
       backdrop-filter: blur(16px);
-      border-radius: 13px;
-      padding: 10px 12px;
+      -webkit-backdrop-filter: blur(16px);
+      border-radius: 14px;
+      padding: 8px 10px;
       display: none;
       flex-direction: column;
-      gap: 8px;
+      align-items: center;
+      gap: 6px;
       z-index: 20;
       box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5);
       user-select: none;
+      width: 162px;
     }
-    .walk-hud-title { font-size: 11px; font-weight: 800; color: #38bdf8; }
-    .walk-pad { display: grid; grid-template-columns: repeat(3, 44px); gap: 5px; direction: ltr; }
+    .walk-hud-head {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+    .walk-hud-title { font-size: 10.5px; font-weight: 800; color: #38bdf8; }
+    .walk-mini-btns { display: flex; gap: 3px; direction: ltr; }
     .walk-key {
-      height: 36px;
-      background: rgba(30, 41, 59, 0.9);
+      width: 28px;
+      height: 26px;
+      background: rgba(30, 41, 59, 0.92);
       color: #f8fafc;
       border: 1px solid #475569;
-      border-radius: 8px;
+      border-radius: 7px;
       font-family: inherit;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 800;
       cursor: pointer;
       display: flex;
@@ -480,14 +684,116 @@
       justify-content: center;
     }
     .walk-key:hover { background: #334155; border-color: var(--accent-cyan); }
-    .walk-key:active, .walk-key.pressed { background: #0e7490; border-color: #22d3ee; }
+    .walk-key:active, .walk-key.pressed, .walk-key.active { background: #0e7490; border-color: #22d3ee; color: #fff; }
+    .walk-joy-base {
+      position: relative;
+      width: 82px;
+      height: 82px;
+      border-radius: 999px;
+      background: radial-gradient(circle at center, rgba(14, 116, 144, 0.22), rgba(15, 23, 42, 0.92));
+      border: 1.5px solid rgba(56, 189, 248, 0.45);
+      box-shadow: inset 0 0 16px rgba(6, 182, 212, 0.22);
+      touch-action: none;
+      cursor: grab;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .walk-joy-base:active { cursor: grabbing; border-color: #7dd3fc; }
+    .walk-joy-arrow {
+      position: absolute;
+      font-size: 8px;
+      color: rgba(125, 211, 252, 0.55);
+      pointer-events: none;
+      line-height: 1;
+    }
+    .walk-joy-arrow.n { top: 4px; }
+    .walk-joy-arrow.s { bottom: 4px; }
+    .walk-joy-arrow.w { left: 5px; }
+    .walk-joy-arrow.e { right: 5px; }
+    .walk-joy-knob {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #0284c7, #22d3ee);
+      border: 2px solid #e0f2fe;
+      box-shadow: 0 4px 14px rgba(6, 182, 212, 0.65);
+      pointer-events: none;
+      transform: translate(0px, 0px);
+      transition: transform 0.08s ease-out;
+    }
+    .walk-joy-knob.dragging { transition: none; }
     .walk-key-wide {
-      grid-column: span 3;
-      height: 32px;
-      font-size: 11px;
+      width: 100%;
+      height: 28px;
+      font-size: 10.5px;
       background: linear-gradient(135deg, #0e7490, #1d4ed8);
       border-color: #38bdf8;
     }
+
+    /* Finishing & Smart Lighting + BOM Cards */
+    .light-switch-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+      margin-bottom: 7px;
+    }
+    .light-toggle-btn {
+      padding: 6px 7px;
+      border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: rgba(15, 23, 42, 0.85);
+      color: #94a3b8;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: center;
+    }
+    .light-toggle-btn.active {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.24), rgba(6, 182, 212, 0.22));
+      border-color: #fbbf24;
+      color: #fef3c7;
+      box-shadow: 0 0 12px rgba(251, 191, 36, 0.25);
+    }
+    .paint-swatches {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin: 5px 0 8px;
+    }
+    .paint-swatch {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      border: 2px solid rgba(148, 163, 184, 0.45);
+      cursor: pointer;
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+      padding: 0;
+    }
+    .paint-swatch:hover { transform: scale(1.12); }
+    .paint-swatch.active {
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 2px #0f172a, 0 0 0 4px #38bdf8;
+      transform: scale(1.12);
+    }
+    .bom-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .bom-stat {
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      border-radius: 9px;
+      padding: 6px 8px;
+    }
+    .bom-stat .bom-k { font-size: 10px; color: #94a3b8; }
+    .bom-stat .bom-v { font-size: 13px; font-weight: 800; color: #38bdf8; margin-top: 1px; }
+    .bom-stat .bom-s { font-size: 9.5px; color: #fbbf24; }
+    .btn-icon { padding: 5px 8px !important; font-size: 13px !important; min-width: 30px; }
     .walk-room-badge {
       position: absolute;
       top: 62px;
@@ -647,8 +953,9 @@
     body.mobile-ui #walkControlsHUD {
       bottom: 62px;
       left: 8px;
-      padding: 8px 10px;
-      transform: scale(0.92);
+      padding: 6px 8px;
+      width: 148px;
+      transform: scale(0.90);
       transform-origin: bottom left;
     }
     body.mobile-ui .inspector-card {
@@ -670,7 +977,7 @@
     .zoom-controls {
       position: absolute;
       left: 14px;
-      top: 50%;
+      top: 34%;
       transform: translateY(-50%);
       z-index: 22;
       display: flex;
@@ -739,10 +1046,10 @@
 <body class="readonly-mode">
   <header>
     <div class="brand">
-      <div class="brand-badge">NOVA ARCH 8.1 • TOUR</div>
+      <div class="brand-badge">NOVA ARCH 9.0 • TOUR</div>
       <div>
-        <h1>جولة شقة م. زيدان (3D &amp; 2D)</h1>
-        <p>12.50 × 8.05 م • نسخة عرض وتجول تفاعلي (التعديل مقفول)</p>
+        <h1>استوديو شقة م. زيدان (2D &amp; 3D)</h1>
+        <p>12.50 × 8.05 م • تعديلاتك المخصصة + ليد وسماعات السقف</p>
       </div>
     </div>
 
@@ -757,6 +1064,8 @@
       <button class="btn" id="editModeBtn" onclick="toggleEditMode()">✏️ وضع التعديل</button>
       <button class="btn" id="ceilToggleBtn" onclick="toggleCeilingOverlay()" title="إظهار / إخفاء الليد والسماعات والسبوتات في 2D و 3D">💡 السقف والليد</button>
       <button class="btn" id="rulerToggleBtn" onclick="toggleRuler()">📏 المسطرة</button>
+      <button class="btn btn-icon" id="cinemaModeBtn" onclick="toggleCinemaMode()" title="وضع السينما — إخفاء القوائم (Esc)">👁️</button>
+      <button class="btn btn-icon" id="fullscreenBtn" onclick="toggleFullscreenMode()" title="ملء الشاشة">⛶</button>
       <button class="btn btn-gold" onclick="exportPNG()">📸 PNG</button>
       <a class="btn btn-mobile-link" id="versionSwitchBtn" href="./mobile.html" title="التبديل بين نسخة التلفون والنسخة العادية">📱 نسخة التلفون</a>
     </div>
@@ -786,25 +1095,40 @@
 
       <div class="ruler-status" id="rulerStatus">📏 اضغط نقطتين على الرسم لقياس المسافة بدقة</div>
       <div class="inspector-card" id="inspectorCard">
+        <button class="ins-close" onclick="showInspector(null)" title="إغلاق">✕</button>
         <div class="ins-title" id="insTitle">—</div>
         <div class="ins-meta" id="insMeta">—</div>
         <div class="ins-sub" id="insSub">—</div>
       </div>
+      <div id="hotspotLayer" aria-label="نقاط المعلومات التفاعلية"></div>
+      <div id="splitWipeBar" aria-label="مقارنة قبل وبعد التشطيب">
+        <div class="split-wipe-tag left-tag">🏗️ على المحارة (بدون عفش)</div>
+        <div class="split-wipe-tag right-tag">✨ تشطيب كامل بالعفش</div>
+        <div class="split-wipe-handle" id="splitWipeHandle" title="اسحب يمين ويسار للمقارنة">⇆</div>
+      </div>
+      <button class="cinema-exit-pill" id="cinemaExitBtn" onclick="toggleCinemaMode(false)">✕ إظهار القوائم</button>
+      <div class="studio-toast" id="studioToast"></div>
       <div class="walk-room-badge" id="walkRoomBadge">📍 الموقع الحالي: مدخل الشقة</div>
       <div id="walkControlsHUD">
-        <div class="walk-hud-title">🎮 تحكم التجول (WASD / أسهم + سحب للنظر)</div>
-        <div class="walk-pad">
-          <button class="walk-key" data-walk-key="KeyQ" title="التفاف يسار (Q)">↶</button>
-          <button class="walk-key" data-walk-key="KeyW" title="تقدم للأمام (W)">▲</button>
-          <button class="walk-key" data-walk-key="KeyE" title="التفاف يمين (E)">↷</button>
-          <button class="walk-key" data-walk-key="KeyA" title="حركة جانبية يسار (A)">◀</button>
-          <button class="walk-key" data-walk-key="KeyS" title="رجوع للخلف (S)">▼</button>
-          <button class="walk-key" data-walk-key="KeyD" title="حركة جانبية يمين (D)">▶</button>
-          <button class="walk-key walk-key-wide" id="walkHudTourBtn" onclick="toggleAutoTour()">🎬 جولة الفيديو التلقائية</button>
-          <div style="grid-column: span 3; display:flex; align-items:center; gap:6px; margin-top:4px; direction:rtl;">
-            <span style="font-size:10px; color:#94a3b8; white-space:nowrap;">المسار:</span>
-            <input type="range" id="walkHudSlider" min="0" max="1000" value="0" style="width:100%; cursor:pointer;" oninput="onTourSliderInput(this.value)">
+        <div class="walk-hud-head">
+          <span class="walk-hud-title">🎮 تجول 360°</span>
+          <div class="walk-mini-btns">
+            <button class="walk-key" data-walk-key="KeyQ" title="التفاف يسار (Q)">↶</button>
+            <button class="walk-key" data-walk-key="KeyE" title="التفاف يمين (E)">↷</button>
+            <button class="walk-key" id="walkHudGyroBtn" onclick="toggleGyroLook()" title="جيروسكوب 360° للموبايل">🧭</button>
           </div>
+        </div>
+        <div class="walk-joy-base" id="walkJoyBase" title="اسحب للتحرك في كل الاتجاهات 360°">
+          <span class="walk-joy-arrow n">▲</span>
+          <span class="walk-joy-arrow s">▼</span>
+          <span class="walk-joy-arrow w">◀</span>
+          <span class="walk-joy-arrow e">▶</span>
+          <div class="walk-joy-knob" id="walkJoyKnob"></div>
+        </div>
+        <button class="walk-key walk-key-wide" id="walkHudTourBtn" onclick="toggleAutoTour()">🎬 جولة تلقائية</button>
+        <div style="width:100%; display:flex; align-items:center; gap:5px; direction:rtl;">
+          <span style="font-size:9.5px; color:#94a3b8; white-space:nowrap;">المسار:</span>
+          <input type="range" id="walkHudSlider" min="0" max="1000" value="0" style="width:100%; cursor:pointer;" oninput="onTourSliderInput(this.value)">
         </div>
       </div>
       <div class="zoom-controls" id="zoomControlsHUD" aria-label="التحكم في الزوم">
@@ -972,6 +1296,8 @@
         <div class="control-row"><label class="toggle-label"><input type="checkbox" id="chkFurn" checked onchange="redraw()"> توزيع العفش ومطبخ المهندس</label></div>
         <div class="control-row"><label class="toggle-label"><input type="checkbox" id="chkUtils" checked onchange="redraw()"> المرافق (كهرباء / غاز / سخان)</label></div>
         <div class="control-row"><label class="toggle-label"><input type="checkbox" id="chkTiles" checked onchange="redraw()"> السيراميك (45°) والجبس بورد</label></div>
+        <div class="control-row"><label class="toggle-label"><input type="checkbox" id="chkMEP" onchange="toggleMEPLayer(this.checked)"> ⚡ طبقة الكهرباء والـ MEP (مخارج ومفاتيح)</label></div>
+        <div class="control-row"><label class="toggle-label"><input type="checkbox" id="chkHotspots2D" onchange="toggleHotspots(this.checked)"> 📍 النقاط التفاعلية (Hotspots)</label></div>
       </div>
 
       <!-- 3D Dollhouse Controls -->
@@ -1056,9 +1382,10 @@
             <button class="preset-btn" onclick="jumpWalkRoom('balcony')">البلكونة</button>
           </div>
         </div>
-        <div style="display:flex; gap:6px; margin-top:9px;">
+        <div style="display:flex; gap:5px; margin-top:9px; flex-wrap:wrap;">
           <button class="btn" id="walkTourBtn" style="flex:1;" onclick="toggleAutoTour()">🎬 جولة تلقائية</button>
           <button class="btn btn-gold" id="walkRecordBtn" style="flex:1;" onclick="toggleVideoRecord()">🎥 تسجيل فيديو</button>
+          <button class="btn" id="walkGyroBtn" style="width:100%;" onclick="toggleGyroLook()">🧭 جيروسكوب 360° (للموبايل)</button>
         </div>
         <div style="margin-top:8px;">
           <div style="display:flex; justify-content:space-between; font-size:11px; color:#94a3b8; margin-bottom:4px;">
@@ -1066,6 +1393,52 @@
             <span id="walkTourPct" style="color:var(--accent-cyan); font-weight:800;">0%</span>
           </div>
           <input type="range" id="walkTourSlider" min="0" max="1000" value="0" style="width:100%; cursor:pointer;" oninput="onTourSliderInput(this.value)">
+        </div>
+      </div>
+
+      <!-- Smart Lighting, Finishing Realism & Cinematic FX Card (3D / Walk — Active in Read-Only too) -->
+      <div class="card controls-only" id="finishingCard" style="display:none;">
+        <h3><span>✨ التشطيب والإضاءة والواقعية (PRO)</span></h3>
+        <div style="font-size:11px; color:#94a3b8; margin-bottom:5px;">مفاتيح الإضاءة المنفصلة:</div>
+        <div class="light-switch-grid">
+          <button class="light-toggle-btn active" id="swChandelier" onclick="toggleLightSwitch('chandelier')">✨ النجفة</button>
+          <button class="light-toggle-btn active" id="swCove" onclick="toggleLightSwitch('cove')">🌟 الليد المخفي</button>
+          <button class="light-toggle-btn active" id="swLinear" onclick="toggleLightSwitch('linear')">➖ البروفايل</button>
+          <button class="light-toggle-btn active" id="swSpots" onclick="toggleLightSwitch('spots')">💡 السبوتات</button>
+        </div>
+        <div class="control-row">
+          <span>شدة الإضاءة (Dimmer): <strong id="lightDimmerVal">100%</strong></span>
+          <input type="range" id="lightDimmerSlider" min="30" max="140" value="100" oninput="onLightDimmerSlider(this.value)">
+        </div>
+
+        <div style="margin:8px 0 6px; padding-top:7px; border-top:1px solid rgba(148,163,184,0.16);">
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:5px;">
+            <span style="font-size:11px; color:#94a3b8;">📺 حائط التلفزيون (سامسونج 55"):</span>
+            <button class="light-toggle-btn active" id="swTvScreen" style="padding:3px 9px; font-size:10.5px;" onclick="toggleTVScreen()">📺 الشاشة: شغالة</button>
+          </div>
+          <select id="tvBackdropSelect" class="studio-select" onchange="setTVBackdropStyle(this.value)">
+            <option value="wood_marble" selected>🪵 بديل خشب مضلع + بديل رخام + ليد</option>
+            <option value="marble_only">🪨 بديل رخام كارارا كامل + ليد ذهبي</option>
+            <option value="plain">⬜ حائط دهان سادة</option>
+          </select>
+        </div>
+
+        <div style="margin:8px 0 6px; padding-top:7px; border-top:1px solid rgba(148,163,184,0.16);">
+          <div style="font-size:11px; color:#94a3b8;">🎨 لون دهان الحوائط: <strong id="wallPaintName" style="color:#f8fafc;">أوف وايت أصلي</strong></div>
+          <div class="paint-swatches">
+            <button class="paint-swatch active" style="background:#f3f1eb;" title="أوف وايت أصلي" onclick="setWallPaintColor('#f3f1eb','أوف وايت أصلي',this)"></button>
+            <button class="paint-swatch" style="background:#ddd6cc;" title="جريج مودرن" onclick="setWallPaintColor('#ddd6cc','جريج مودرن',this)"></button>
+            <button class="paint-swatch" style="background:#e6d7d4;" title="كشمير هادئ" onclick="setWallPaintColor('#e6d7d4','كشمير هادئ',this)"></button>
+            <button class="paint-swatch" style="background:#f4ebd9;" title="كريمي دافئ" onclick="setWallPaintColor('#f4ebd9','كريمي دافئ',this)"></button>
+            <button class="paint-swatch" style="background:#dfe4ea;" title="رمادي لؤلؤي" onclick="setWallPaintColor('#dfe4ea','رمادي لؤلؤي',this)"></button>
+          </div>
+        </div>
+
+        <div style="padding-top:6px; border-top:1px solid rgba(148,163,184,0.16);">
+          <div class="control-row"><label class="toggle-label"><input type="checkbox" id="chkSplitWipe" onchange="toggleSplitWipe(this.checked)"> ✨ مقارنة قبل/بعد (سلايدر متوهج)</label></div>
+          <div class="control-row"><label class="toggle-label"><input type="checkbox" id="chkVolumetricFX" checked onchange="toggleVolumetricFX(this.checked)"> ☀️ أشعة شمس + ذرات غبار + ستائر متحركة</label></div>
+          <div class="control-row"><label class="toggle-label"><input type="checkbox" id="chkHotspots3D" onchange="toggleHotspots(this.checked)"> 📍 نقاط المعلومات التفاعلية</label></div>
+          <div class="control-row"><label class="toggle-label"><input type="checkbox" id="chkMEP3D" onchange="toggleMEPLayer(this.checked)"> ⚡ مخارج الكهرباء والـ MEP (3D)</label></div>
         </div>
       </div>
 
@@ -1085,6 +1458,15 @@
           <li><strong>أطفال (خفرع — مطابق للمصنع):</strong> 2 سرير 120سم (ليد رأسي) + كمود المنارة D68 بأبيض + دولاب 2م فلاش أبيض بجوانب D68 + تسريحة + مراية مستطيل.</li>
           <li><strong>السفرة والمعيشة (زمردة / عمولة):</strong> بوفيه 2م غير متماثل (4 ضلف + ركن مفتوح + تلفزيون سامسونج 55") + نيش ألوميتال أسود + سفرة بيضاوي 180×90 + ركنة عمولة (بسحارة سرير وشيزلونج دائري مفتوح).</li>
         </ul>
+      </div>
+
+      <!-- Automatic BOM Material & Quantity Calculator Card -->
+      <div class="card" id="bomCard">
+        <h3>
+          <span>📊 حاسبة الخامات والمقايسة (BOM)</span>
+          <button class="btn btn-sm btn-gold" onclick="exportBOMReport()">📋 تصدير CSV</button>
+        </h3>
+        <div id="bomContent" style="font-size:11px; color:#cbd5e1;">جاري الحساب...</div>
       </div>
 
       <!-- Room Areas Schedule -->
@@ -1195,6 +1577,41 @@ const APT = {
     { x: 400, y: 416, icon: '⚡', label: 'لوحة الكهرباء', color: '#ef4444', dx: -44, dy: 22 },
     { x: 226, y: 450, icon: '🧺', label: 'صرف الغسالة',   color: '#38bdf8', dx: -44, dy: 0 },
     { x: 214, y: 492, icon: '♨️', label: 'السخان',        color: '#fb923c', dx: 0,   dy: 22 }
+  ],
+  mepPoints: [
+    // Switches (H=120cm)
+    { id: 'sw_main',  x: 675,  y: 380,  h: 120, type: 'switch', room: 'reception', label: 'مفتاح رئيسي الصالة (4 خط)' },
+    { id: 'sw_kit',   x: 237,  y: 248,  h: 120, type: 'switch', room: 'kitchen',   label: 'مفتاح المطبخ' },
+    { id: 'sw_ent',   x: 412,  y: 648,  h: 120, type: 'switch', room: 'entry',     label: 'مفتاح ديفياتير الممر' },
+    { id: 'sw_bth',   x: 253,  y: 658,  h: 120, type: 'switch', room: 'bath',      label: 'مفتاح الحمام والسخان' },
+    { id: 'sw_sal',   x: 272,  y: 768,  h: 120, type: 'switch', room: 'salon',     label: 'مفتاح الصالون' },
+    { id: 'sw_kid',   x: 530,  y: 768,  h: 120, type: 'switch', room: 'kids',      label: 'مفتاح غرفة الأطفال' },
+    { id: 'sw_mst',   x: 873,  y: 762,  h: 120, type: 'switch', room: 'master',    label: 'مفتاح الماستر' },
+    // Power Sockets
+    { id: 'sk_kit1',  x: 16,   y: 125,  h: 110, type: 'socket', room: 'kitchen',   label: 'فيشتين رخامة مطبخ 1' },
+    { id: 'sk_kit2',  x: 235,  y: 90,   h: 110, type: 'socket', room: 'kitchen',   label: 'فيشتين رخامة مطبخ 2' },
+    { id: 'sk_frdg',  x: 235,  y: 185,  h: 150, type: 'socket', room: 'kitchen',   label: 'بريزة ثلاجة (150سم)' },
+    { id: 'sk_micr',  x: 16,   y: 285,  h: 150, type: 'socket', room: 'kitchen',   label: 'بريزة فرن ومايكرويف' },
+    { id: 'sk_beko',  x: 16,   y: 185,  h: 60,  type: 'socket', room: 'kitchen',   label: 'بريزة غسالة صحون بيكو' },
+    { id: 'sk_wash',  x: 182,  y: 365,  h: 110, type: 'socket', room: 'washer',    label: 'بريزة غسالة ملابس' },
+    { id: 'sk_tv',    x: 530,  y: 380,  h: 60,  type: 'socket', room: 'reception', label: 'مجموعة برايز شاشة وبوفيه' },
+    { id: 'sk_sofa',  x: 475,  y: 12,   h: 30,  type: 'socket', room: 'reception', label: 'بريزة ركنة' },
+    { id: 'sk_sal',   x: 12,   y: 1050, h: 30,  type: 'socket', room: 'salon',     label: 'بريزة خدمة الصالون' },
+    { id: 'sk_kid',   x: 645,  y: 1170, h: 60,  type: 'socket', room: 'kids',      label: 'بريزة كمود الأطفال' },
+    { id: 'sk_mst1',  x: 1200, y: 845,  h: 60,  type: 'socket', room: 'master',    label: 'بريزة كمود ماستر يمين' },
+    { id: 'sk_mst2',  x: 1200, y: 1080, h: 60,  type: 'socket', room: 'master',    label: 'بريزة كمود ماستر شمال' },
+    { id: 'sk_mdrs',  x: 1045, y: 668,  h: 110, type: 'socket', room: 'master',    label: 'بريزة تسريحة بلازا' },
+    { id: 'sk_balc',  x: 1218, y: 780,  h: 110, type: 'socket', room: 'balcony',   label: 'بريزة بلكونة ضد الماء' },
+    // AC 20A Power Spurs (H=218cm)
+    { id: 'ac_sp_rec',x: 632,  y: 10,   h: 218, type: 'ac_spur',room: 'reception', label: 'مفتاح تكييف الصالة 20A' },
+    { id: 'ac_sp_sal',x: 10,   y: 915,  h: 218, type: 'ac_spur',room: 'salon',     label: 'مفتاح تكييف الصالون 20A' },
+    { id: 'ac_sp_kid',x: 856,  y: 975,  h: 218, type: 'ac_spur',room: 'kids',      label: 'مفتاح تكييف الأطفال 20A' },
+    { id: 'ac_sp_mst',x: 1098, y: 668,  h: 218, type: 'ac_spur',room: 'master',    label: 'مفتاح تكييف الماستر 20A' },
+    // Data, Smart TV, Intercom & 24V Drivers
+    { id: 'dt_tv',    x: 554,  y: 380,  h: 135, type: 'data',   room: 'reception', label: 'دش + LAN مخفي خلف الشاشة' },
+    { id: 'dt_rtr',   x: 414,  y: 455,  h: 220, type: 'data',   room: 'entry',     label: 'نقطة راوتر فايبر رئيسي' },
+    { id: 'dt_cam',   x: 658,  y: 380,  h: 145, type: 'data',   room: 'reception', label: 'انتركم ذكي (IMG_8888)' },
+    { id: 'dt_drv',   x: 330,  y: 668,  h: 260, type: 'data',   room: 'corridor',  label: 'ترانس ليد بروفايل 24V' }
   ]
 };
 
@@ -1288,7 +1705,11 @@ function getPresetDefaultFurniture(preset) {
     { id: 'u_gas',    room: 'reception', x: 254, y: 194, w: 24,  d: 24,  h: 24,  elev: 180, cat: 'util', kind: 'util_gas',    label: 'عداد الغاز',    mat: 'zemerda',   icon: '🔥', color: '#f59e0b', dx: 18,  dy: 22, spec: 'مرافق — عداد الغاز الطبيعي (قابل للتحريك والحذف)' },
     { id: 'u_elec',   room: 'entry',     x: 396, y: 405, w: 24,  d: 34,  h: 64,  elev: 145, cat: 'util', kind: 'util_elec',   label: 'لوحة الكهرباء', mat: 'white_app', icon: '⚡', color: '#ef4444', dx: -44, dy: 22, spec: 'مرافق — لوحة الكهرباء الرئيسية (قابلة للتحريك والحذف)' },
     { id: 'u_drain',  room: 'washer',    x: 215, y: 439, w: 24,  d: 24,  h: 14,  elev: 4,   cat: 'util', kind: 'util_drain',  label: 'صرف الغسالة',   mat: 'inox',      icon: '🧺', color: '#38bdf8', dx: -44, dy: 0,  spec: 'مرافق — نقطة صرف الغسالة (قابلة للتحريك والحذف)' },
-    { id: 'u_heater', room: 'bath',      x: 195, y: 472, w: 36,  d: 36,  h: 52,  elev: 168, cat: 'util', kind: 'util_heater', label: 'السخان',        mat: 'white_app', icon: '♨️', color: '#fb923c', dx: 0,   dy: 22, spec: 'مرافق — سخان المياه الكهربائي (قابل للتحريك والحذف)' },
+    { id: 'u_heater', room: 'bath',      x: 195, y: 472, w: 36,  d: 36,  h: 52,  elev: 168, cat: 'util', kind: 'util_heater', label: 'السخان',        mat: 'white_app', icon: '♨️', color: '#fb923c', dx: 0,   dy: 22, spec: 'مرافق — سخان المياه الكهربائي (IMG_9425)' },
+    { id: 'ac_rec',   room: 'reception', x: 520, y: 8,   w: 105, d: 24,  h: 30,  baseW: 105, baseD: 24, rotDeg: 0,   elev: 218, cat: 'util', kind: 'ac_split', hp: 2.25, label: 'تكييف الصالة 2.25 حصان', mat: 'white_app', spec: 'تكييف سبليت انفرتر 2.25 حصان — تغطية كاملة للصالة 26.3 م² (ارتفاع 218 سم)' },
+    { id: 'ac_sal',   room: 'salon',     x: 8,   y: 925, w: 24,  d: 90,  h: 28,  baseW: 90,  baseD: 24, rotDeg: 270, elev: 218, cat: 'util', kind: 'ac_split', hp: 1.5,  label: 'تكييف الصالون 1.5 حصان', mat: 'white_app', spec: 'تكييف سبليت انفرتر 1.5 حصان — الصالون 13.2 م² (ارتفاع 218 سم)' },
+    { id: 'ac_kid',   room: 'kids',      x: 834, y: 985, w: 24,  d: 90,  h: 28,  baseW: 90,  baseD: 24, rotDeg: 90,  elev: 218, cat: 'util', kind: 'ac_split', hp: 1.5,  label: 'تكييف الأطفال 1.5 حصان', mat: 'white_app', spec: 'تكييف سبليت انفرتر 1.5 حصان — غرفة الأطفال 14.7 م² (ارتفاع 218 سم)' },
+    { id: 'ac_mst',   room: 'master',    x: 1000,y: 668, w: 90,  d: 24,  h: 28,  baseW: 90,  baseD: 24, rotDeg: 0,   elev: 218, cat: 'util', kind: 'ac_split', hp: 1.5,  label: 'تكييف الماستر 1.5 حصان', mat: 'white_app', spec: 'تكييف سبليت انفرتر 1.5 حصان — غرفة الماستر 15.2 م² (ارتفاع 218 سم)' },
 
     // 7. Movable & Deletable Ceiling Lamps, Chandeliers, Linear LEDs & Ceiling Speakers (إضاءة وسماعات السقف)
     { id: 'l_rec_ch',   room: 'reception', x: 534, y: 168, w: 72,  d: 52,  h: 42, elev: 230, cat: 'light', kind: 'lamp_chandelier', label: 'نجفة الصالة (حلقات كريستال)', mat: 'gold_glass', spec: 'إضاءة — نجفة مودرن حلقات ليد كريستال متداخلة بإطار أسود وقرص ذهبي أوسط (مطابقة للصورة)' },
@@ -1379,6 +1800,23 @@ let walkMediaRecorder = null;
 let walkRecordedChunks = [];
 let miniMapRect = null;
 let _walkSolidCache = null;
+
+// NOVA ARCH 9.0 Finishing, Lighting, Cinematic & Interactive Showcase State
+const lightSwitches = { chandelier: true, cove: true, linear: true, spots: true };
+let lightDimmer = 1.0;
+let tvScreenOn = true;
+let tvBackdropStyle = 'wood_marble';
+let wallPaintHex = '#f3f1eb';
+let showMEPLayer = false;
+let showHotspots = READ_ONLY_MODE;
+let cinemaMode = false;
+let splitWipeActive = false;
+let splitWipeRatio = 0.5;
+let volumetricFXEnabled = true;
+const joyVec = { x: 0, y: 0 };
+let gyroActive = false, gyroLast = null, gyroBound = false, gyroWatchTimer = null;
+let fxAnimRafId = null;
+let _toastTimer = null;
 
 function cloneObj(o) { return JSON.parse(JSON.stringify(o)); }
 
@@ -1518,6 +1956,7 @@ function syncWallsFromDoors(rebuildGLArch = false) {
     const wh = currentMode === 'walk' ? 270 : parseFloat(document.getElementById('wallHSlider').value);
     rebuildArchitecture3D(wh);
   }
+  if (typeof updateBOMCalculator === 'function') updateBOMCalculator();
 }
 
 function loadSavedState() {
@@ -2260,6 +2699,47 @@ function makeCanvasTex(w, h, drawFn, repeatX = 1, repeatY = 1, rotation = 0, isC
   return t;
 }
 
+function makeNormalMapFromTexture(srcTex, strength = 2.2) {
+  const srcImg = srcTex && srcTex.image;
+  if (!srcImg || !srcImg.width) return null;
+  const w = Math.min(256, srcImg.width), h = Math.min(256, srcImg.height);
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const g = c.getContext('2d');
+  g.drawImage(srcImg, 0, 0, w, h);
+  const srcData = g.getImageData(0, 0, w, h).data;
+  const out = g.createImageData(w, h);
+  const d = out.data;
+  const lum = (x, y) => {
+    const px = ((x % w) + w) % w, py = ((y % h) + h) % h;
+    const idx = (py * w + px) * 4;
+    return (srcData[idx] * 0.3 + srcData[idx + 1] * 0.59 + srcData[idx + 2] * 0.11) / 255;
+  };
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const dx = (lum(x + 1, y) - lum(x - 1, y)) * strength;
+      const dy = (lum(x, y + 1) - lum(x, y - 1)) * strength;
+      let nx = -dx, ny = -dy, nz = 1.0;
+      const inv = 1 / Math.hypot(nx, ny, nz);
+      nx *= inv; ny *= inv; nz *= inv;
+      const oi = (y * w + x) * 4;
+      d[oi] = Math.round((nx * 0.5 + 0.5) * 255);
+      d[oi + 1] = Math.round((ny * 0.5 + 0.5) * 255);
+      d[oi + 2] = Math.round((nz * 0.5 + 0.5) * 255);
+      d[oi + 3] = 255;
+    }
+  }
+  g.putImageData(out, 0, 0);
+  const nt = new THREE.CanvasTexture(c);
+  nt.wrapS = THREE.RepeatWrapping;
+  nt.wrapT = THREE.RepeatWrapping;
+  nt.repeat.copy(srcTex.repeat);
+  if (srcTex.rotation) { nt.center.set(0.5, 0.5); nt.rotation = srcTex.rotation; }
+  nt.anisotropy = srcTex.anisotropy || 2;
+  nt.needsUpdate = true;
+  return nt;
+}
+
 function buildPBRMaterials() {
   // Subtle Plaster Wall Micro-Bump
   const plasterBump = makeCanvasTex(256, 256, (g, w, h) => {
@@ -2304,32 +2784,35 @@ function buildPBRMaterials() {
     g.beginPath(); g.moveTo(w / 2, 0); g.lineTo(w / 2, h); g.moveTo(0, h / 2); g.lineTo(w, h / 2); g.stroke();
   }, 1, 1, Math.PI / 4, false);
 
+  // Upgraded from real iCloud photos (IMG_9455-9458): alternating dark espresso wood-grain & soft light taupe bands
   const kitchenWallTex = makeCanvasTex(512, 512, (g, w, h) => {
-    g.fillStyle = '#8b6e58'; g.fillRect(0, 0, w, h * 0.52);
-    g.fillStyle = '#d9c5ae'; g.fillRect(0, h * 0.52, w, h * 0.08);
-    for (let x = 8; x < w; x += 32) {
-      g.fillStyle = (x / 32) % 2 === 0 ? '#5c3d28' : '#a47e5c';
-      g.fillRect(x, h * 0.535, 20, h * 0.05);
-    }
-    g.fillStyle = '#4a3121'; g.fillRect(0, h * 0.60, w, h * 0.40);
-    for (let y = 0; y < h; y += 6) {
-      g.fillStyle = y % 12 === 0 ? 'rgba(255,255,255,0.035)' : 'rgba(0,0,0,0.035)';
-      g.fillRect(0, y, w, 2);
-    }
-    g.strokeStyle = 'rgba(235, 224, 212, 0.36)'; g.lineWidth = 2;
+    const bands = [
+      { c: '#4a3123', h: 0.14 }, { c: '#8f7868', h: 0.14 }, { c: '#6e5645', h: 0.12 },
+      { c: '#cfc2b4', h: 0.14 }, { c: '#543828', h: 0.14 }, { c: '#b8a594', h: 0.16 }, { c: '#3f281b', h: 0.16 }
+    ];
+    let y0 = 0;
+    bands.forEach(b => {
+      const bh = Math.round(b.h * h);
+      g.fillStyle = b.c; g.fillRect(0, y0, w, bh);
+      g.fillStyle = 'rgba(255,255,255,0.06)';
+      for (let yy = y0 + 3; yy < y0 + bh; yy += 6) g.fillRect(0, yy, w, 1.5);
+      g.strokeStyle = 'rgba(240,234,226,0.42)'; g.lineWidth = 2;
+      g.beginPath(); g.moveTo(0, y0); g.lineTo(w, y0); g.stroke();
+      y0 += bh;
+    });
+    g.strokeStyle = 'rgba(235, 224, 212, 0.34)'; g.lineWidth = 2;
     for (let x = 0; x <= w; x += 128) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); }
-    for (let y = 0; y <= h; y += 42)  { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
   }, 1, 1);
 
   const bathWallTex = makeCanvasTex(512, 512, (g, w, h) => {
-    const bands = ['#523726', '#cbb8a3', '#493020', '#d8c8b6', '#5a3d2b', '#cab7a1', '#422a1b', '#d5c4b0'];
+    const bands = ['#452d20', '#9f8b7c', '#614838', '#d2c5b8', '#4d3324', '#b7a697', '#3a2419', '#c9bab0'];
     const bh = h / bands.length;
     bands.forEach((col, i) => {
       g.fillStyle = col; g.fillRect(0, i * bh, w, bh);
-      g.fillStyle = 'rgba(255,255,255,0.08)';
-      for (let r = 4; r < bh; r += 8) g.fillRect(0, i * bh + r, w, 2);
+      g.fillStyle = 'rgba(255,255,255,0.07)';
+      for (let r = 4; r < bh; r += 7) g.fillRect(0, i * bh + r, w, 1.8);
     });
-    g.strokeStyle = 'rgba(245,240,234,0.38)'; g.lineWidth = 2;
+    g.strokeStyle = 'rgba(245,240,234,0.40)'; g.lineWidth = 2;
     for (let x = 0; x <= w; x += 128) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); }
     for (let y = 0; y <= h; y += bh)  { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
   }, 1, 1);
@@ -2406,37 +2889,79 @@ function buildPBRMaterials() {
     }
   }, 10, 2, 0, true);
 
+  // Samsung 55" 4K Live Smart Screen Texture & Split AC Digital 22C Display
+  const tvScreenTex = makeCanvasTex(512, 288, (g, w, h) => {
+    const grd = g.createLinearGradient(0, 0, w, h);
+    grd.addColorStop(0, '#091a3a');
+    grd.addColorStop(0.45, '#0e7490');
+    grd.addColorStop(0.76, '#ea580c');
+    grd.addColorStop(1, '#f59e0b');
+    g.fillStyle = grd; g.fillRect(0, 0, w, h);
+    // Stylized mountain & glow reflection
+    g.fillStyle = 'rgba(254, 240, 138, 0.72)';
+    g.beginPath(); g.arc(w * 0.68, h * 0.36, 36, 0, Math.PI * 2); g.fill();
+    g.fillStyle = 'rgba(15, 23, 42, 0.78)';
+    g.beginPath(); g.moveTo(0, h); g.lineTo(w * 0.32, h * 0.56); g.lineTo(w * 0.58, h * 0.78); g.lineTo(w * 0.84, h * 0.52); g.lineTo(w, h * 0.72); g.lineTo(w, h); g.closePath(); g.fill();
+    // Clean Samsung Smart Hub bar
+    g.fillStyle = 'rgba(8, 13, 26, 0.68)'; g.fillRect(16, h - 42, w - 32, 28);
+    g.fillStyle = '#e0f2fe'; g.font = 'bold 13px Outfit, sans-serif';
+    g.fillText('SAMSUNG QLED 4K • SMART HUB', 28, h - 24);
+    g.fillStyle = '#fbbf24'; g.fillText('21:30', w - 66, h - 24);
+  }, 1, 1, 0, true);
+
+  const acDisplayTex = makeCanvasTex(128, 48, (g, w, h) => {
+    g.fillStyle = '#070b14'; g.fillRect(0, 0, w, h);
+    g.strokeStyle = '#1e293b'; g.lineWidth = 3; g.strokeRect(2, 2, w - 4, h - 4);
+    g.fillStyle = '#38bdf8'; g.font = 'bold 28px Outfit, monospace';
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText('22°C', w / 2, h / 2 + 1);
+  }, 1, 1, 0, true);
+
+  // Real Procedural Normal Maps (Reel Technique: Normal Maps & PBR Surface Micro-Relief)
+  const plasterNorm = makeNormalMapFromTexture(plasterBump, 1.8);
+  const marbleNorm = makeNormalMapFromTexture(marbleRoughTex, 2.2);
+  const oakNorm = makeNormalMapFromTexture(oakTex, 1.6);
+  const walnutNorm = makeNormalMapFromTexture(walnutTex, 1.8);
+  const bathNorm = makeNormalMapFromTexture(bathWallTex, 1.6);
+  const kitNorm = makeNormalMapFromTexture(kitchenWallTex, 1.5);
+
   return {
-    tex: { marbleTileTex, marbleRoughTex, shadowTex },
+    tex: { marbleTileTex, marbleRoughTex, shadowTex, tvScreenTex, acDisplayTex },
     slab:       new THREE.MeshStandardMaterial({ color: 0x162032, roughness: 0.85, metalness: 0.1 }),
     wallCap:    new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.65, metalness: 0.08 }),
-    // Updated Real Architectural Off-White Interior Paint (#f3f1eb) from D:\Downloads\Home
-    creamWall:  new THREE.MeshStandardMaterial({ color: 0xf3f1eb, bumpMap: plasterBump, bumpScale: 0.28, roughness: 0.84, metalness: 0.01 }),
-    moldingMat: new THREE.MeshStandardMaterial({ color: 0xf7f5f0, roughness: 0.68, metalness: 0.02 }),
+    // Updated Real Architectural Off-White Interior Paint (#f3f1eb) + Normal Map
+    creamWall:  new THREE.MeshStandardMaterial({ color: 0xf3f1eb, normalMap: plasterNorm, normalScale: new THREE.Vector2(0.35, 0.35), bumpMap: plasterBump, bumpScale: 0.24, roughness: 0.82, metalness: 0.02 }),
+    moldingMat: new THREE.MeshStandardMaterial({ color: 0xf7f5f0, roughness: 0.62, metalness: 0.03 }),
     extWall:    new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.85, metalness: 0.02 }),
     terracotta: new THREE.MeshStandardMaterial({ color: 0xd8c3a5, roughness: 0.84, metalness: 0.01 }),
     navyDado:   new THREE.MeshStandardMaterial({ color: 0x2b3e58, roughness: 0.72, metalness: 0.04 }),
-    kitchenWall:new THREE.MeshStandardMaterial({ map: kitchenWallTex, roughness: 0.22, metalness: 0.06 }),
-    bathWall:   new THREE.MeshStandardMaterial({ map: bathWallTex, roughness: 0.20, metalness: 0.06 }),
-    carrara:    new THREE.MeshStandardMaterial({ map: carraraTex, roughness: 0.16, metalness: 0.05 }),
-    marbleFloor:new THREE.MeshStandardMaterial({ map: marbleTileTex, roughnessMap: marbleRoughTex, bumpMap: marbleRoughTex, bumpScale: 0.35, roughness: 0.85, metalness: 0.05 }),
-    brownFloor: new THREE.MeshStandardMaterial({ map: brownFloorTex, roughness: 0.26, metalness: 0.05 }),
+    kitchenWall:new THREE.MeshStandardMaterial({ map: kitchenWallTex, normalMap: kitNorm, normalScale: new THREE.Vector2(0.42, 0.42), roughness: 0.20, metalness: 0.06 }),
+    bathWall:   new THREE.MeshStandardMaterial({ map: bathWallTex, normalMap: bathNorm, normalScale: new THREE.Vector2(0.42, 0.42), roughness: 0.18, metalness: 0.06 }),
+    carrara:    new THREE.MeshStandardMaterial({ map: carraraTex, roughness: 0.14, metalness: 0.05 }),
+    marbleFloor:new THREE.MeshStandardMaterial({ map: marbleTileTex, roughnessMap: marbleRoughTex, normalMap: marbleNorm, normalScale: new THREE.Vector2(0.45, 0.45), bumpMap: marbleRoughTex, bumpScale: 0.28, roughness: 0.76, metalness: 0.08 }),
+    brownFloor: new THREE.MeshStandardMaterial({ map: brownFloorTex, roughness: 0.24, metalness: 0.05 }),
     balcFloor:  new THREE.MeshStandardMaterial({ color: 0xc98d72, roughness: 0.55, metalness: 0.04 }),
     stairStone: new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.50, metalness: 0.05 }),
     baseboard:  new THREE.MeshStandardMaterial({ color: 0x261d19, roughness: 0.22, metalness: 0.08 }),
     gypsum:     new THREE.MeshStandardMaterial({ color: 0xf8f8f5, roughness: 0.74, metalness: 0.01 }),
     ledWarm:    new THREE.MeshStandardMaterial({ color: 0xffe4a8, emissive: 0xffb347, emissiveIntensity: 1.8, roughness: 0.25 }),
+    ledCove:    new THREE.MeshStandardMaterial({ color: 0xffe4a8, emissive: 0xffb347, emissiveIntensity: 2.3, roughness: 0.25 }),
     ledLinear:  new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xf0f7ff, emissiveIntensity: 2.2, roughness: 0.2 }),
     ledPanel:   new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 1.9, roughness: 0.18 }),
     crystalLed: new THREE.MeshStandardMaterial({ map: crystalLedTex, bumpMap: crystalLedTex, bumpScale: 0.45, color: 0xffffff, emissive: 0xfff8ea, emissiveMap: crystalLedTex, emissiveIntensity: 2.15, roughness: 0.14, metalness: 0.22 }),
-    oak:        new THREE.MeshStandardMaterial({ map: oakTex, roughness: 0.42, metalness: 0.04 }),
-    walnut:     new THREE.MeshStandardMaterial({ map: walnutTex, roughness: 0.36, metalness: 0.05 }),
-    doorMain:   new THREE.MeshStandardMaterial({ map: honeyOakTex, roughness: 0.30, metalness: 0.06 }),
-    doorWood:   new THREE.MeshStandardMaterial({ map: walnutTex, color: 0x9a5b32, roughness: 0.36, metalness: 0.06 }),
-    manara:     new THREE.MeshStandardMaterial({ map: manaraTex, roughness: 0.40, metalness: 0.04 }),
+    tvScreenOn: new THREE.MeshStandardMaterial({ map: tvScreenTex, color: 0xffffff, emissive: 0xffffff, emissiveMap: tvScreenTex, emissiveIntensity: 0.95, roughness: 0.14, metalness: 0.16 }),
+    tvScreenOff:new THREE.MeshStandardMaterial({ color: 0x0b1322, roughness: 0.08, metalness: 0.78 }),
+    tvAmbiMat:  new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.24, side: THREE.DoubleSide }),
+    acDisplay:  new THREE.MeshStandardMaterial({ map: acDisplayTex, emissive: 0x38bdf8, emissiveMap: acDisplayTex, emissiveIntensity: 1.5, roughness: 0.16 }),
+    oak:        new THREE.MeshStandardMaterial({ map: oakTex, normalMap: oakNorm, normalScale: new THREE.Vector2(0.32, 0.32), roughness: 0.38, metalness: 0.05 }),
+    walnut:     new THREE.MeshStandardMaterial({ map: walnutTex, normalMap: walnutNorm, normalScale: new THREE.Vector2(0.35, 0.35), roughness: 0.32, metalness: 0.06 }),
+    doorMain:   new THREE.MeshStandardMaterial({ map: honeyOakTex, normalMap: oakNorm, normalScale: new THREE.Vector2(0.30, 0.30), roughness: 0.24, metalness: 0.08 }),
+    // Upgraded from real iCloud doors (IMG_9097-9100): high-gloss deep mahogany leaf
+    doorWood:   new THREE.MeshStandardMaterial({ map: walnutTex, normalMap: walnutNorm, normalScale: new THREE.Vector2(0.28, 0.28), color: 0x4a1c14, roughness: 0.16, metalness: 0.09 }),
+    manara:     new THREE.MeshStandardMaterial({ map: manaraTex, normalMap: oakNorm, normalScale: new THREE.Vector2(0.25, 0.25), roughness: 0.38, metalness: 0.04 }),
     ducoTaupe:  new THREE.MeshStandardMaterial({ color: 0x9b897a, roughness: 0.28, metalness: 0.05 }),
     ducoCream:  new THREE.MeshStandardMaterial({ color: 0xefe9dd, roughness: 0.26, metalness: 0.04 }),
-    ducoWhite:  new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.24, metalness: 0.04 }),
+    ducoWhite:  new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.22, metalness: 0.04 }),
     alumCream:  new THREE.MeshStandardMaterial({ color: 0xede8dc, roughness: 0.30, metalness: 0.35 }),
     bronzeGlass:new THREE.MeshPhysicalMaterial({ color: 0x5c3a21, transparent: true, opacity: 0.54, roughness: 0.06, metalness: 0.28, side: THREE.DoubleSide }),
     clearGlass: new THREE.MeshPhysicalMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.36, roughness: 0.06, metalness: 0.1, side: THREE.DoubleSide }),
@@ -2444,7 +2969,7 @@ function buildPBRMaterials() {
     inox:       new THREE.MeshStandardMaterial({ color: 0xdbe4ee, roughness: 0.20, metalness: 0.86 }),
     graphite:   new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.24, metalness: 0.72 }),
     chrome:     new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.12, metalness: 0.95 }),
-    gold:       new THREE.MeshStandardMaterial({ color: 0xeab308, roughness: 0.20, metalness: 0.90 }),
+    gold:       new THREE.MeshStandardMaterial({ color: 0xeab308, roughness: 0.18, metalness: 0.92 }),
     blackMetal: new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.34, metalness: 0.75 }),
     blackGlass: new THREE.MeshStandardMaterial({ color: 0x090d16, roughness: 0.08, metalness: 0.45 }),
     mirror:     new THREE.MeshStandardMaterial({ color: 0xeef6ff, roughness: 0.03, metalness: 0.96 }),
@@ -2646,10 +3171,14 @@ function initWebGL() {
     const ceilingGroup = new THREE.Group();
     const furnGroup = new THREE.Group();
     const doorHitGroup = new THREE.Group();
+    const mepGroup = new THREE.Group();
+    const volumetricGroup = new THREE.Group();
     scene.add(archGroup);
     scene.add(ceilingGroup);
     scene.add(furnGroup);
     scene.add(doorHitGroup);
+    scene.add(mepGroup);
+    scene.add(volumetricGroup);
 
     // Selection Outline Helper in 3D
     const selOutline = new THREE.Mesh(
@@ -2680,8 +3209,9 @@ function initWebGL() {
 
     gl = {
       renderer, scene, camera, sunLight, hemiLight, ambientLight,
-      archGroup, ceilingGroup, furnGroup, doorHitGroup, selOutline,
-      doorPivots: [], furnMap: {}, interiorLights, mats, builtWallH: -1
+      archGroup, ceilingGroup, furnGroup, doorHitGroup, mepGroup, volumetricGroup, selOutline,
+      doorPivots: [], curtainMeshes: [], dustPoints: null, beamMats: [],
+      tvScreenMesh: null, tvAmbiMesh: null, furnMap: {}, interiorLights, mats, builtWallH: -1
     };
     window.__threeStatus = 'ready';
     rebuildArchitecture3D(currentMode === 'walk' ? 270 : parseFloat(document.getElementById('wallHSlider').value));
@@ -2737,12 +3267,90 @@ function addWallSwitchPlate(parent, x, y, z, rotY, isDouble, m) {
   parent.add(g);
 }
 
+function rebuildMEP3D() {
+  if (!gl || !gl.mepGroup) return;
+  clearGroup(gl.mepGroup);
+  const typeCols = { switch: 0x38bdf8, socket: 0xf59e0b, ac_spur: 0x0ea5e9, data: 0xa855f7 };
+  (APT.mepPoints || []).forEach(pt => {
+    const col = typeCols[pt.type] || 0x38bdf8;
+    const plate = new THREE.Mesh(
+      new THREE.BoxGeometry(9, 9, 2.2),
+      new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.75, roughness: 0.25 })
+    );
+    plate.position.set(pt.x, pt.h || 120, pt.y);
+    gl.mepGroup.add(plate);
+  });
+}
+
+function rebuildVolumetricSunbeams(wallH) {
+  if (!gl || !gl.volumetricGroup) return;
+  clearGroup(gl.volumetricGroup);
+  gl.beamMats = [];
+  gl.dustPoints = null;
+  if (wallH < 180) return;
+
+  // Soft additive Volumetric Light Beam Texture (Reel Technique: Volumetric Atmosphere)
+  const beamTex = makeCanvasTex(128, 256, (g, w, h) => {
+    const grd = g.createLinearGradient(0, 0, 0, h);
+    grd.addColorStop(0, 'rgba(255, 224, 160, 0.55)');
+    grd.addColorStop(0.5, 'rgba(255, 210, 130, 0.22)');
+    grd.addColorStop(1, 'rgba(255, 195, 100, 0.0)');
+    g.fillStyle = grd;
+    g.fillRect(0, 0, w, h);
+  }, 1, 1, 0, true);
+
+  const beamMat = new THREE.MeshBasicMaterial({
+    map: beamTex, color: 0xffdf9e, transparent: true, opacity: 0.14,
+    blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
+  });
+  gl.beamMats.push(beamMat);
+
+  function addSunShaft(x, y, z, w, len, rotX, rotY, rotZ) {
+    const geom = new THREE.PlaneGeometry(w, len);
+    const m1 = new THREE.Mesh(geom, beamMat);
+    m1.position.set(x, y, z);
+    m1.rotation.set(rotX, rotY, rotZ);
+    gl.volumetricGroup.add(m1);
+    const m2 = new THREE.Mesh(geom, beamMat);
+    m2.position.set(x, y, z);
+    m2.rotation.set(rotX, rotY + Math.PI * 0.42, rotZ);
+    gl.volumetricGroup.add(m2);
+  }
+  // Streaming from Reception Balcony window (x:805, y:190) & South Windows (y:1180)
+  addSunShaft(715, 135, 190, 135, 230, 0.15, 0.2, 0.62);
+  addSunShaft(210, 132, 1095, 120, 210, 0.55, 0, 0);
+  addSunShaft(645, 132, 1095, 130, 210, 0.55, 0, 0);
+  addSunShaft(1040, 132, 1095, 100, 210, 0.55, 0, 0);
+
+  // GPU Warm Floating Dust Motes inside the apartment
+  const nPts = 180;
+  const posArr = new Float32Array(nPts * 3);
+  const seedArr = new Float32Array(nPts);
+  for (let i = 0; i < nPts; i++) {
+    posArr[i * 3] = 40 + ((i * 197) % 1140);
+    posArr[i * 3 + 1] = 28 + ((i * 89) % 210);
+    posArr[i * 3 + 2] = 35 + ((i * 313) % 1110);
+    seedArr[i] = i * 0.73;
+  }
+  const pGeom = new THREE.BufferGeometry();
+  pGeom.setAttribute('position', new THREE.BufferAttribute(posArr, 3));
+  const pMat = new THREE.PointsMaterial({
+    color: 0xffe8b8, size: 3.4, transparent: true, opacity: 0.46,
+    blending: THREE.AdditiveBlending, depthWrite: false
+  });
+  const pts = new THREE.Points(pGeom, pMat);
+  pts.userData = { basePos: Float32Array.from(posArr), seeds: seedArr };
+  gl.dustPoints = pts;
+  gl.volumetricGroup.add(pts);
+}
+
 function rebuildArchitecture3D(wallH) {
   if (!gl) return;
   clearGroup(gl.archGroup);
   clearGroup(gl.ceilingGroup);
   clearGroup(gl.doorHitGroup);
   gl.doorPivots = [];
+  gl.curtainMeshes = [];
   const m = gl.mats;
 
   // 1. Plinth & Floors
@@ -2872,12 +3480,23 @@ function rebuildArchitecture3D(wallH) {
 
       if (win.drapes && wallH >= 230) {
         const dh = wallH - 18;
+        function addClothCurtain(cx, cy, cz, rotY) {
+          const cg = new THREE.PlaneGeometry(24, dh, 6, 12);
+          const posAttr = cg.attributes.position;
+          const base = Float32Array.from(posAttr.array);
+          const cm = new THREE.Mesh(cg, m.drapeSheer);
+          cm.position.set(cx, cy, cz);
+          cm.rotation.y = rotY;
+          cm.userData = { basePos: base, phase: (cx + cz) * 0.03 };
+          gl.archGroup.add(cm);
+          gl.curtainMeshes.push(cm);
+        }
         if (win.drapes === 'n') {
-          addMesh(gl.archGroup, rBox(22, dh, 7, 3), m.drapeSheer, win.x1 + 9, 3 + dh / 2, win.y1 - 12, false, true);
-          addMesh(gl.archGroup, rBox(22, dh, 7, 3), m.drapeSheer, win.x2 - 9, 3 + dh / 2, win.y1 - 12, false, true);
+          addClothCurtain(win.x1 + 10, 3 + dh / 2, win.y1 - 12, 0);
+          addClothCurtain(win.x2 - 10, 3 + dh / 2, win.y1 - 12, 0);
         } else if (win.drapes === 'w') {
-          addMesh(gl.archGroup, rBox(7, dh, 24, 3), m.drapeSheer, win.x1 - 12, 3 + dh / 2, win.y1 + 11, false, true);
-          addMesh(gl.archGroup, rBox(7, dh, 24, 3), m.drapeSheer, win.x1 - 12, 3 + dh / 2, win.y2 - 11, false, true);
+          addClothCurtain(win.x1 - 12, 3 + dh / 2, win.y1 + 12, Math.PI / 2);
+          addClothCurtain(win.x1 - 12, 3 + dh / 2, win.y2 - 12, Math.PI / 2);
         }
       }
     }
@@ -2888,12 +3507,12 @@ function rebuildArchitecture3D(wallH) {
     }
   });
 
-  // 7. Parametric Doors (Real 3D Frames, Hinged Leaves & Drag Hit Targets)
+  // 7. Parametric Doors (Real 3D Frames: White Lacquer Frames + Glossy Mahogany Leaves + Gold Handles per iCloud Photos)
   const doorH = Math.min(wallH, 214);
   APT.doors.forEach(d => {
     const bw = APT.baseWalls.find(w => w.id === d.wallId);
     const wMat = bw ? bw.mat : 'cream';
-    const frameMat = d.alum ? m.alumCream : (d.main ? m.doorMain : m.doorWood);
+    const frameMat = d.alum ? m.alumCream : (d.main ? m.doorMain : m.ducoWhite);
     const leafMat  = d.alum ? m.alumCream : (d.main ? m.doorMain : m.doorWood);
     const isH = d.dir === 'h';
 
@@ -2945,7 +3564,7 @@ function rebuildArchitecture3D(wallH) {
         }
       }
       if (leafH > 105) {
-        addMesh(pivot, new THREE.BoxGeometry(11, 2.2, 10), d.main ? m.gold : (d.alum ? m.ducoWhite : m.chrome), 3 + leafLen - 11, 100, 0);
+        addMesh(pivot, new THREE.BoxGeometry(11, 2.2, 10), d.alum ? m.ducoWhite : m.gold, 3 + leafLen - 11, 100, 0);
       }
       pivot.userData = { doorId: d.id, door: d };
       gl.archGroup.add(pivot);
@@ -2969,6 +3588,12 @@ function rebuildArchitecture3D(wallH) {
     const ah = wallH - 224;
     addMesh(gl.archGroup, new THREE.BoxGeometry(177, ah, 14), m.creamWall, 245 + 177 / 2, 3 + 224 + ah / 2, 388);
     addMesh(gl.archGroup, new THREE.BoxGeometry(12, ah, 110), m.creamWall, 245, 3 + 224 + ah / 2, 355 + 55);
+  }
+  // Brushed-Gold Stainless Corner Protection Strips (IMG_9096.MP4)
+  if (wallH >= 150) {
+    [[422, 388], [422, 660], [245, 760], [865, 660]].forEach(([gx, gz]) => {
+      addMesh(gl.archGroup, new THREE.BoxGeometry(1.8, wallH, 1.8), m.gold, gx, 3 + wallH / 2, gz, false, true);
+    });
   }
 
   // 8. Balcony Parapet + Iron Railings
@@ -3007,20 +3632,22 @@ function rebuildArchitecture3D(wallH) {
     if (r.id.startsWith('balcony')) return;
     addMesh(gl.ceilingGroup, new THREE.BoxGeometry(r.w, 4, r.h), m.gypsum, r.x + r.w / 2, 273, r.y + r.h / 2, false, true);
     if (r.id === 'reception') {
-      addTrayRing(r.x, r.y, r.w, r.h, 261, 42, m.ledWarm);
-      addTrayRing(r.x + 115, r.y + 62, 280, 210, 255, 22, m.ledWarm);
+      addTrayRing(r.x, r.y, r.w, r.h, 261, 42, m.ledCove);
+      addTrayRing(r.x + 115, r.y + 62, 280, 210, 255, 22, m.ledCove);
     } else if (r.id === 'salon') {
-      addTrayRing(r.x, r.y, r.w, r.h, 261, 40, m.ledWarm);
+      addTrayRing(r.x, r.y, r.w, r.h, 261, 40, m.ledCove);
       const cx = r.x + r.w / 2, cz = r.y + r.h / 2;
       addMesh(gl.ceilingGroup, new THREE.BoxGeometry(150, 8, 175), m.gypsum, cx, 266, cz, false, true);
-      addMesh(gl.ceilingGroup, new THREE.BoxGeometry(154, 2, 179), m.ledWarm, cx, 269.5, cz, false, false);
-      addMesh(gl.ceilingGroup, new THREE.BoxGeometry(r.w - 40, 2, 16), m.ledWarm, cx, 269, r.y + r.h - 14, false, false);
+      addMesh(gl.ceilingGroup, new THREE.BoxGeometry(154, 2, 179), m.ledCove, cx, 269.5, cz, false, false);
+      addMesh(gl.ceilingGroup, new THREE.BoxGeometry(r.w - 40, 2, 16), m.ledCove, cx, 269, r.y + r.h - 14, false, false);
     } else if (r.id === 'kids' || r.id === 'master') {
-      addTrayRing(r.x, r.y, r.w, r.h, 261, 40, m.ledWarm);
-      addMesh(gl.ceilingGroup, new THREE.BoxGeometry(r.w - 40, 2, 16), m.ledWarm, r.x + r.w / 2, 269, r.y + r.h - 14, false, false);
+      addTrayRing(r.x, r.y, r.w, r.h, 261, 40, m.ledCove);
+      addMesh(gl.ceilingGroup, new THREE.BoxGeometry(r.w - 40, 2, 16), m.ledCove, r.x + r.w / 2, 269, r.y + r.h - 14, false, false);
     }
   });
 
+  rebuildMEP3D();
+  rebuildVolumetricSunbeams(wallH);
   gl.builtWallH = wallH;
   updateSelectionBox3D();
 }
@@ -3298,13 +3925,42 @@ function buildFurnitureGroup3D(it) {
     const slant = addMesh(grp, rBox(4.2, it.h + 2, bd - 1, 1.2), m.oak, bw / 2 - 3.5, it.h / 2 + 1, 0);
     slant.rotation.z = -0.10;
 
-    // Wall-mounted Samsung 55-inch 4K Smart TV (123 × 71 cm, 16:9) centered above buffet
+    // Luxury TV Feature Wall Behind Zemerda Buffet & Samsung 55" (Wood Slats + Carrara Marble + Cove LED)
+    if (tvBackdropStyle !== 'plain') {
+      const fw = new THREE.Group();
+      fw.userData.isFeatureWall = true;
+      const fwH = 256, fz = bd / 2 + 1.8;
+      if (tvBackdropStyle === 'wood_marble') {
+        for (const side of [-1, 1]) {
+          const sx = side * 89;
+          addMesh(fw, new THREE.BoxGeometry(34, fwH, 0.8), m.blackMetal, sx, fwH / 2, fz + 0.6, false, true);
+          for (let s = -15; s <= 15; s += 5) {
+            addMesh(fw, new THREE.BoxGeometry(2.8, fwH, 1.8), m.walnut, sx + s, fwH / 2, fz - 0.3, true, true);
+          }
+          addMesh(fw, new THREE.BoxGeometry(1.8, fwH - 8, 1.2), m.ledCove, side * 71.5, fwH / 2, fz, false, false);
+        }
+        addMesh(fw, new THREE.BoxGeometry(142, fwH, 1.5), m.carrara, 0, fwH / 2, fz + 0.1, false, true);
+        addMesh(fw, new THREE.BoxGeometry(142, 1.4, 0.9), m.gold, 0, 88, fz - 0.7, false, false);
+      } else {
+        addMesh(fw, new THREE.BoxGeometry(212, fwH, 1.5), m.carrara, 0, fwH / 2, fz + 0.1, false, true);
+        addMesh(fw, new THREE.BoxGeometry(1.8, fwH - 8, 1.2), m.ledCove, -106.5, fwH / 2, fz, false, false);
+        addMesh(fw, new THREE.BoxGeometry(1.8, fwH - 8, 1.2), m.ledCove, 106.5, fwH / 2, fz, false, false);
+        addMesh(fw, new THREE.BoxGeometry(1.4, fwH, 0.9), m.gold, -71, fwH / 2, fz - 0.6, false, false);
+        addMesh(fw, new THREE.BoxGeometry(1.4, fwH, 0.9), m.gold, 71, fwH / 2, fz - 0.6, false, false);
+      }
+      grp.add(fw);
+    }
+
+    // Wall-mounted Samsung 55-inch 4K Smart TV (123 x 71 cm, 16:9) + Live Screen & Ambilight
     const tvY = it.h + 50;
-    addMesh(grp, new THREE.BoxGeometry(38, 22, 2.8), m.blackMetal, 0, tvY, bd / 2 + 0.2);
-    addMesh(grp, rBox(123, 71, 2.4, 1.0), m.blackMetal, 0, tvY, bd / 2 - 1.2);
-    const tvScreenMat = new THREE.MeshStandardMaterial({ color: 0x0b1322, roughness: 0.10, metalness: 0.72 });
-    addMesh(grp, new THREE.BoxGeometry(119.8, 67.8, 0.7), tvScreenMat, 0, tvY, bd / 2 - 2.4);
-    addMesh(grp, new THREE.BoxGeometry(10, 1.2, 0.8), m.inox, 0, tvY - 34.7, bd / 2 - 2.5, false, false);
+    addMesh(grp, new THREE.BoxGeometry(38, 22, 2.8), m.blackMetal, 0, tvY, bd / 2 - 0.2);
+    const ambi = addMesh(grp, new THREE.PlaneGeometry(132, 78), m.tvAmbiMat, 0, tvY, bd / 2 - 1.1, false, false);
+    ambi.visible = tvScreenOn;
+    gl.tvAmbiMesh = ambi;
+    addMesh(grp, rBox(123, 71, 2.4, 1.0), m.blackMetal, 0, tvY, bd / 2 - 2.4);
+    const scr = addMesh(grp, new THREE.BoxGeometry(119.8, 67.8, 0.7), tvScreenOn ? m.tvScreenOn : m.tvScreenOff, 0, tvY, bd / 2 - 3.7, false, false);
+    gl.tvScreenMesh = scr;
+    addMesh(grp, new THREE.BoxGeometry(10, 1.2, 0.8), m.inox, 0, tvY - 34.7, bd / 2 - 3.8, false, false);
   } else if (it.kind === 'niche_glass' || it.kind === 'glass_tall') {
     // Factory Zemerda Niche (8da5426f.JPG): Rounded cream outer columns + slim matte-black aluminum door frame + 4 lit shelves
     addMesh(grp, rBox(bw, 7, bd, 3), m.walnut, 0, 3.5, 0);
@@ -3616,6 +4272,15 @@ function buildFurnitureGroup3D(it) {
   } else if (it.kind === 'util_drain') {
     const dr = new THREE.Mesh(new THREE.CylinderGeometry(8, 8, 4, 18), m.chrome);
     dr.position.set(0, 2, 0); grp.add(dr);
+  } else if (it.kind === 'ac_split') {
+    // Sleek Inverter Split AC Unit (local +Z faces room)
+    addMesh(grp, rBox(bw, it.h, bd - 2, 5.5), m.ducoWhite, 0, it.h / 2, -0.5);
+    addMesh(grp, new THREE.BoxGeometry(bw - 8, 1.2, 1.0), m.chrome, 0, it.h * 0.44, bd / 2 - 0.8, false, false);
+    addMesh(grp, new THREE.BoxGeometry(bw - 12, 4.4, 2.2), m.blackMetal, 0, 5.2, bd / 2 - 1.4, false, false);
+    const louver = addMesh(grp, new THREE.BoxGeometry(bw - 14, 1.8, 3.0), m.ducoWhite, 0, 4.2, bd / 2 - 0.2, false, false);
+    louver.rotation.x = 0.38;
+    addMesh(grp, new THREE.BoxGeometry(12, 4.2, 0.8), m.acDisplay, bw * 0.28, it.h * 0.62, bd / 2 - 0.7, false, false);
+    addMesh(grp, new THREE.BoxGeometry(bw - 16, 0.9, bd - 10), m.graphite, 0, it.h + 0.1, -1, false, false);
   }
   return grp;
 }
@@ -3624,6 +4289,8 @@ function rebuildFurniture3D() {
   if (!gl) return;
   clearGroup(gl.furnGroup);
   gl.furnMap = {};
+  gl.tvScreenMesh = null;
+  gl.tvAmbiMesh = null;
   const m = gl.mats;
 
   // Soft Area Rugs
@@ -3641,10 +4308,15 @@ function rebuildFurniture3D() {
     gl.furnGroup.add(grp);
   });
   updateSelectionBox3D();
+  if (typeof updateBOMCalculator === 'function') updateBOMCalculator();
 }
 
 function updateSelectionBox3D() {
   if (!gl || !gl.selOutline) return;
+  if (READ_ONLY_MODE || !editMode) {
+    gl.selOutline.visible = false;
+    return;
+  }
   if (selectedItem) {
     const cx = selectedItem.x + selectedItem.w / 2;
     const cz = selectedItem.y + selectedItem.d / 2;
@@ -3690,6 +4362,9 @@ function applyLightingTheme() {
   const t = lightingTheme;
   const setEnv = v => { if ('environmentIntensity' in gl.scene) gl.scene.environmentIntensity = v; };
 
+  let baseCove = 2.3, baseLinear = 2.4, baseSpots = 2.0, baseCh = 2.15, chCol = 0xfff8ea;
+  let themeMul = isWalk ? 1.05 : 0.65, lightColKey = 'warmCol';
+
   if (t === 'night') {
     gl.scene.background.setHex(0x040711);
     gl.renderer.toneMappingExposure = 0.96;
@@ -3697,11 +4372,8 @@ function applyLightingTheme() {
     gl.sunLight.intensity = 0.14;
     gl.hemiLight.intensity = 0.18;
     gl.ambientLight.intensity = 0.12;
-    gl.mats.ledWarm.emissiveIntensity = 2.4;
-    gl.mats.ledLinear.emissiveIntensity = 2.1;
-    gl.mats.ledPanel.emissiveIntensity = 1.1;
-    if (gl.mats.crystalLed) { gl.mats.crystalLed.emissive.setHex(0xfff2d6); gl.mats.crystalLed.emissiveIntensity = 2.5; }
-    gl.interiorLights.forEach(pl => { pl.color.setHex(pl.userData.warmCol); pl.intensity = pl.userData.baseI * 1.45; });
+    baseCove = 2.4; baseLinear = 2.1; baseSpots = 1.2; baseCh = 2.5; chCol = 0xfff2d6;
+    themeMul = 1.45;
   } else if (t === 'daylight') {
     gl.scene.background.setHex(isWalk ? 0x93c5fd : 0x0b1222);
     gl.renderer.toneMappingExposure = 0.96;
@@ -3709,11 +4381,8 @@ function applyLightingTheme() {
     gl.sunLight.intensity = isWalk ? 1.85 : 1.75;
     gl.hemiLight.intensity = isWalk ? 0.85 : 0.82;
     gl.ambientLight.intensity = 0.28;
-    gl.mats.ledWarm.emissiveIntensity = 0.9;
-    gl.mats.ledLinear.emissiveIntensity = 1.2;
-    gl.mats.ledPanel.emissiveIntensity = 1.2;
-    if (gl.mats.crystalLed) { gl.mats.crystalLed.emissive.setHex(0xffffff); gl.mats.crystalLed.emissiveIntensity = 1.15; }
-    gl.interiorLights.forEach(pl => { pl.color.setHex(pl.userData.coolCol); pl.intensity = pl.userData.baseI * 0.45; });
+    baseCove = 0.9; baseLinear = 1.2; baseSpots = 1.2; baseCh = 1.15; chCol = 0xffffff;
+    themeMul = 0.45; lightColKey = 'coolCol';
   } else if (t === 'cool_modern') {
     gl.scene.background.setHex(isWalk ? 0x64748b : 0x080f1e);
     gl.renderer.toneMappingExposure = 0.95;
@@ -3721,24 +4390,51 @@ function applyLightingTheme() {
     gl.sunLight.intensity = isWalk ? 0.65 : 1.15;
     gl.hemiLight.intensity = 0.48;
     gl.ambientLight.intensity = 0.22;
-    gl.mats.ledWarm.emissiveIntensity = 1.4;
-    gl.mats.ledLinear.emissiveIntensity = 2.6;
-    gl.mats.ledPanel.emissiveIntensity = 2.5;
-    if (gl.mats.crystalLed) { gl.mats.crystalLed.emissive.setHex(0xf0f8ff); gl.mats.crystalLed.emissiveIntensity = 2.5; }
-    gl.interiorLights.forEach(pl => { pl.color.setHex(pl.userData.coolCol); pl.intensity = pl.userData.baseI * 1.1; });
+    baseCove = 1.4; baseLinear = 2.6; baseSpots = 2.5; baseCh = 2.5; chCol = 0xf0f8ff;
+    themeMul = 1.1; lightColKey = 'coolCol';
   } else {
-    // 'warm_real' default — matches IMG_8727 & IMG_8680 golden 3000K gypsum coves + crisp corridor LED profiles
     gl.scene.background.setHex(isWalk ? 0x1e293b : 0x09101f);
     gl.renderer.toneMappingExposure = 0.94;
     setEnv(0.28);
     gl.sunLight.intensity = isWalk ? 0.72 : 1.38;
     gl.hemiLight.intensity = isWalk ? 0.44 : 0.68;
     gl.ambientLight.intensity = isWalk ? 0.20 : 0.26;
-    gl.mats.ledWarm.emissiveIntensity = 2.3;
-    gl.mats.ledLinear.emissiveIntensity = 2.4;
-    gl.mats.ledPanel.emissiveIntensity = 2.0;
-    if (gl.mats.crystalLed) { gl.mats.crystalLed.emissive.setHex(0xfff8ea); gl.mats.crystalLed.emissiveIntensity = 2.15; }
-    gl.interiorLights.forEach(pl => { pl.color.setHex(pl.userData.warmCol); pl.intensity = pl.userData.baseI * (isWalk ? 1.05 : 0.65); });
+  }
+
+  gl.mats.ledWarm.emissiveIntensity = baseCove * lightDimmer;
+  if (gl.mats.ledCove) {
+    gl.mats.ledCove.emissiveIntensity = lightSwitches.cove ? baseCove * lightDimmer : 0;
+    gl.mats.ledCove.color.setHex(lightSwitches.cove ? 0xffe4a8 : 0x64748b);
+  }
+  gl.mats.ledLinear.emissiveIntensity = lightSwitches.linear ? baseLinear * lightDimmer : 0;
+  gl.mats.ledLinear.color.setHex(lightSwitches.linear ? 0xffffff : 0x64748b);
+  gl.mats.ledPanel.emissiveIntensity = lightSwitches.spots ? baseSpots * lightDimmer : 0;
+  gl.mats.ledPanel.color.setHex(lightSwitches.spots ? 0xffffff : 0x64748b);
+  if (gl.mats.crystalLed) {
+    gl.mats.crystalLed.emissive.setHex(chCol);
+    gl.mats.crystalLed.emissiveIntensity = lightSwitches.chandelier ? baseCh * lightDimmer : 0;
+    gl.mats.crystalLed.color.setHex(lightSwitches.chandelier ? 0xffffff : 0x94a3b8);
+  }
+
+  const activeWeight =
+    (lightSwitches.chandelier ? 0.30 : 0) +
+    (lightSwitches.cove ? 0.25 : 0) +
+    (lightSwitches.linear ? 0.20 : 0) +
+    (lightSwitches.spots ? 0.25 : 0);
+
+  gl.interiorLights.forEach(pl => {
+    pl.color.setHex(pl.userData[lightColKey]);
+    pl.intensity = pl.userData.baseI * themeMul * activeWeight * lightDimmer;
+  });
+
+  // Live Wall Paint Color Swatcher + TV Screen Toggle + Volumetric Opacity
+  if (gl.mats.creamWall) gl.mats.creamWall.color.set(wallPaintHex);
+  if (gl.mats.moldingMat) gl.mats.moldingMat.color.set(wallPaintHex);
+  if (gl.tvScreenMesh) gl.tvScreenMesh.material = tvScreenOn ? gl.mats.tvScreenOn : gl.mats.tvScreenOff;
+  if (gl.tvAmbiMesh) gl.tvAmbiMesh.visible = !!tvScreenOn;
+  if (gl.beamMats) {
+    const bOp = t === 'night' ? 0.05 : (t === 'daylight' ? 0.18 : 0.13);
+    gl.beamMats.forEach(bm => { bm.opacity = bOp; });
   }
 }
 
@@ -3759,6 +4455,9 @@ function renderWebGLView(W, H) {
   if (Math.abs(gl.builtWallH - targetWallH) > 0.5) rebuildArchitecture3D(targetWallH);
 
   gl.ceilingGroup.visible = (currentMode === 'walk') && document.getElementById('chkWalkCeiling').checked;
+  if (gl.mepGroup) gl.mepGroup.visible = !!showMEPLayer;
+  if (gl.volumetricGroup) gl.volumetricGroup.visible = !!volumetricFXEnabled && targetWallH >= 180;
+
   const showFurnGroup = currentMode === 'walk'
     ? document.getElementById('chkWalkFurn').checked
     : document.getElementById('chk3DFurn').checked;
@@ -3777,6 +4476,13 @@ function renderWebGLView(W, H) {
       ch.position.y = (currentMode === '3d' && elev > 20) ? Math.min(elev, Math.max(20, targetWallH - 35)) : elev;
     } else {
       ch.visible = !!showFurnGroup;
+    }
+    if (ch.userData && ch.userData.furnId === 'd_buffet' && ch.children) {
+      ch.children.forEach(sub => {
+        if (sub.userData && sub.userData.isFeatureWall) {
+          sub.scale.y = Math.min(1, Math.max(0.18, (targetWallH - 4) / 258));
+        }
+      });
     }
   });
 
@@ -3803,7 +4509,31 @@ function renderWebGLView(W, H) {
   }
 
   try {
-    gl.renderer.render(gl.scene, gl.camera);
+    if (splitWipeActive && (currentMode === '3d' || currentMode === 'walk')) {
+      const splitX = Math.max(8, Math.min(W - 8, Math.round(W * splitWipeRatio)));
+      gl.renderer.setScissorTest(true);
+      gl.renderer.setViewport(0, 0, W, H);
+
+      // Left Half: Bare Architectural Shell (Before Furniture)
+      gl.renderer.setScissor(0, 0, splitX, H);
+      const prevFurnVis = gl.furnGroup.visible;
+      const prevVolVis = gl.volumetricGroup ? gl.volumetricGroup.visible : false;
+      gl.furnGroup.visible = false;
+      if (gl.volumetricGroup) gl.volumetricGroup.visible = false;
+      gl.renderer.render(gl.scene, gl.camera);
+
+      // Right Half: Full Finished Luxury Apartment
+      gl.furnGroup.visible = prevFurnVis;
+      if (gl.volumetricGroup) gl.volumetricGroup.visible = prevVolVis;
+      gl.renderer.setScissor(splitX, 0, W - splitX, H);
+      gl.renderer.render(gl.scene, gl.camera);
+
+      gl.renderer.setScissorTest(false);
+    } else {
+      gl.renderer.setScissorTest(false);
+      gl.renderer.setViewport(0, 0, W, H);
+      gl.renderer.render(gl.scene, gl.camera);
+    }
   } catch (err) {
     console.warn('WebGL render error, switching to Canvas 3D fallback:', err);
     gl = null;
@@ -3820,6 +4550,11 @@ function renderWebGLView(W, H) {
   } else if (currentMode === 'walk') {
     drawWalkMiniMap(W, H);
   }
+  updateHotspotOverlay(W, H, (wx, wy, wz) => {
+    const v = new THREE.Vector3(wx, wy, wz).project(gl.camera);
+    if (v.z > 1 || v.z < -1) return null;
+    return { x: (v.x * 0.5 + 0.5) * W, y: (-v.y * 0.5 + 0.5) * H };
+  });
 }
 
 function draw3DRoomLabelsOverlay(W, H, wallH) {
@@ -3889,7 +4624,9 @@ function renderSoftware3DFallback(W, H) {
   const isMob = document.body.classList.contains('mobile-ui') || W < 700;
   const aspect = W / Math.max(1, H);
   const targetWallH = isWalk ? 270 : parseFloat(document.getElementById('wallHSlider').value);
-  const lightMul = lightingTheme === 'night' ? 0.70 : (lightingTheme === 'daylight' ? 1.05 : 0.94);
+  const swW = (lightSwitches.chandelier ? 0.30 : 0) + (lightSwitches.cove ? 0.25 : 0) + (lightSwitches.linear ? 0.20 : 0) + (lightSwitches.spots ? 0.25 : 0);
+  const baseMul = lightingTheme === 'night' ? 0.70 : (lightingTheme === 'daylight' ? 1.05 : 0.94);
+  const lightMul = baseMul * (0.55 + 0.45 * swW * Math.min(1.25, lightDimmer));
 
   // Background gradient
   ctx.save();
@@ -4014,7 +4751,7 @@ function renderSoftware3DFallback(W, H) {
     const isH = Math.abs(w.y2 - w.y1) < 1;
     const len = isH ? Math.abs(w.x2 - w.x1) : Math.abs(w.y2 - w.y1);
     if (len < 1) return;
-    let wHex = '#f1ede4';
+    let wHex = wallPaintHex || '#f1ede4';
     if (w.mat === 'terracotta' || w.mat.includes('stair')) wHex = '#d8c3a5';
     else if (w.mat.includes('kitchen')) wHex = '#a68c76';
     else if (w.mat.includes('bath')) wHex = '#948272';
@@ -4062,7 +4799,7 @@ function renderSoftware3DFallback(W, H) {
     const len = Math.max(10, d.w - 6);
     const tx = sg.hingeX + Math.cos(curAng) * len;
     const tz = sg.hingeY + Math.sin(curAng) * len;
-    const dHex = d.alum ? '#ede8dc' : (d.main ? '#a66e38' : '#8b512c');
+    const dHex = d.alum ? '#ede8dc' : (d.main ? '#a66e38' : '#4a1c14');
     const isSelD = !!(selectedDoor && selectedDoor.id === d.id);
     if (doorH > 20) {
       pushQuad(solidPolys, [[sg.hingeX, 3, sg.hingeY], [tx, 3, tz], [tx, 3 + doorH - 4, tz], [sg.hingeX, 3 + doorH - 4, sg.hingeY]], shadeHexColor(dHex, lightMul), isSelD ? '#facc15' : 'rgba(15,23,42,0.5)', 1, isSelD ? 2 : 1.0);
@@ -4098,6 +4835,19 @@ function renderSoftware3DFallback(W, H) {
       pushBox(it.x + 12, yBot + 10, it.y, it.x + it.w - 12, yBot + 24, it.y + it.d, '#fffbeb', '#1e293b', str, 0.96, 1.0);
       pushBox(cx - 5, yBot + 6, cz - 5, cx + 5, yBot + 14, cz + 5, '#eab308', '#fde047', str, 1, 0.9);
       return;
+    }
+    if (it.kind === 'ac_split') {
+      pushBox(it.x, yBot, it.y, it.x + it.w, yBot + it.h, it.y + it.d, '#f8fafc', '#ffffff', isSel ? '#facc15' : '#38bdf8', 1, 1.1);
+      return;
+    }
+    if (it.kind === 'buffet') {
+      if (tvBackdropStyle !== 'plain' && targetWallH > 130) {
+        const fwTop = Math.min(256, targetWallH - 4);
+        pushBox(it.x - 16, 3, it.y + it.d - 2, it.x + it.w + 16, 3 + fwTop, it.y + it.d + 1, tvBackdropStyle === 'wood_marble' ? '#6b4123' : '#f1f5f9', '#e2e8f0', 'rgba(15,23,42,0.3)', 1, 0.7);
+      }
+      if (tvScreenOn) {
+        pushBox(it.x + 28, it.h + 15, it.y + it.d - 6, it.x + it.w - 28, it.h + 85, it.y + it.d - 3, '#0ea5e9', '#38bdf8', '#1e293b', 0.96, 1.0);
+      }
     }
     const col = getSoftFurnColor(it);
     const hVal = Math.max(3, it.h || 50);
@@ -4159,6 +4909,7 @@ function renderSoftware3DFallback(W, H) {
   } else if (currentMode === 'walk') {
     drawWalkMiniMap(W, H);
   }
+  updateHotspotOverlay(W, H, (wx, wy, wz) => projPoint(wx, wy, wz));
 
   // Status Pill
   const msg = (window.__threeStatus === 'loading_cdn' || window.__threeStatus === 'loading_local')
@@ -4264,6 +5015,7 @@ function render2DPlan(W, H, isBlueprint) {
   ctx.stroke();
 
   draw2DFurnitureCAD(isBlueprint, showFurn, showUtils);
+  if (showMEPLayer) draw2DMEPLayer(isBlueprint);
 
   // Valid Door Target Wall Highlights in Edit Mode when dragging a door
   if (editMode && selectedDoor) {
@@ -4455,6 +5207,85 @@ function render2DPlan(W, H, isBlueprint) {
 
   ctx.restore();
   drawCompassAndScale(W, H, isBlueprint);
+  if (showMEPLayer) draw2DMEPLegend(W, H, isBlueprint);
+  updateHotspotOverlay(W, H, (wx, wy, wz) => ({ x: wx * pan2D.scale + pan2D.x, y: wz * pan2D.scale + pan2D.y }));
+}
+
+function draw2DMEPLayer(isBlueprint) {
+  ctx.save();
+  const cols = { switch: '#38bdf8', socket: '#f59e0b', ac_spur: '#0ea5e9', data: '#c084fc' };
+  const panel = { x: 408, y: 422 };
+  (APT.mepPoints || []).forEach(pt => {
+    const col = cols[pt.type] || '#38bdf8';
+    ctx.strokeStyle = col;
+    ctx.globalAlpha = 0.34;
+    ctx.lineWidth = pt.type === 'ac_spur' ? 1.8 : 1.1;
+    ctx.setLineDash([6, 4]);
+    ctx.beginPath();
+    ctx.moveTo(panel.x, panel.y);
+    ctx.lineTo(pt.x, panel.y);
+    ctx.lineTo(pt.x, pt.y);
+    ctx.stroke();
+
+    ctx.globalAlpha = 1;
+    ctx.setLineDash([]);
+    ctx.fillStyle = isBlueprint ? '#0b1324' : '#ffffff';
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 2;
+
+    if (pt.type === 'switch') {
+      ctx.beginPath(); ctx.arc(pt.x, pt.y, 7.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(pt.x, pt.y); ctx.lineTo(pt.x + 8, pt.y - 8); ctx.stroke();
+    } else if (pt.type === 'ac_spur') {
+      roundRect(ctx, pt.x - 8.5, pt.y - 8.5, 17, 17, 3, true, true);
+      ctx.fillStyle = col; ctx.font = '800 8px Outfit, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('AC', pt.x, pt.y);
+    } else if (pt.type === 'data') {
+      ctx.beginPath(); ctx.moveTo(pt.x, pt.y - 8); ctx.lineTo(pt.x + 8, pt.y + 6); ctx.lineTo(pt.x - 8, pt.y + 6); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+    } else {
+      ctx.beginPath(); ctx.arc(pt.x, pt.y, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = col;
+      ctx.beginPath(); ctx.arc(pt.x - 2.3, pt.y, 1.3, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(pt.x + 2.3, pt.y, 1.3, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // Height tag pill (H=120 / H=218 etc.)
+    const tag = 'H=' + pt.h;
+    ctx.font = '800 7.5px Outfit, sans-serif';
+    const tw = ctx.measureText(tag).width + 6;
+    ctx.fillStyle = 'rgba(8, 13, 26, 0.86)';
+    roundRect(ctx, pt.x - tw / 2, pt.y + 9, tw, 12, 3, true, false);
+    ctx.fillStyle = col;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(tag, pt.x, pt.y + 15);
+  });
+  ctx.restore();
+}
+
+function draw2DMEPLegend(W, H, isBlueprint) {
+  if (document.body.classList.contains('mobile-ui') || W < 540) return;
+  ctx.save();
+  const lx = 16, ly = H - 118, lw = 198, lh = 66;
+  ctx.fillStyle = isBlueprint ? 'rgba(8,15,30,0.88)' : 'rgba(255,255,255,0.92)';
+  ctx.strokeStyle = 'rgba(56,189,248,0.5)';
+  ctx.lineWidth = 1.2;
+  roundRect(ctx, lx, ly, lw, lh, 9, true, true);
+  ctx.font = '800 10px Cairo, Segoe UI';
+  ctx.textAlign = 'right';
+  const rows = [
+    ['⚡ مفتاح إنارة H=120سم', '#38bdf8'],
+    ['🔌 بريزة كهرباء 30/110سم', '#f59e0b'],
+    ['❄️ مفتاح تكييف 20A H=218', '#0ea5e9'],
+    ['📡 داتا / انتركم / ترانس 24V', '#c084fc']
+  ];
+  rows.forEach((r, idx) => {
+    ctx.fillStyle = r[1];
+    ctx.beginPath(); ctx.arc(lx + lw - 14, ly + 13 + idx * 14, 4, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = isBlueprint ? '#e2e8f0' : '#0f172a';
+    ctx.fillText(r[0], lx + lw - 24, ly + 16 + idx * 14);
+  });
+  ctx.restore();
 }
 
 function draw2DFurnitureCAD(isBlueprint, showFurn = true, showUtils = true) {
@@ -4483,8 +5314,30 @@ function draw2DFurnitureCAD(isBlueprint, showFurn = true, showUtils = true) {
       if (!editMode && !showCeilingItems && !isSel) return;
     } else if (it.cat === 'util' && it.icon) {
       if (!showUtils && !editMode && !isSel) return;
+    } else if (it.kind === 'ac_split') {
+      if (!showFurn && !showUtils && !showMEPLayer && !editMode && !isSel) return;
     } else {
       if (!showFurn && !isSel) return;
+    }
+
+    if (it.kind === 'ac_split') {
+      ctx.save();
+      ctx.fillStyle = isBlueprint ? 'rgba(14, 165, 233, 0.24)' : 'rgba(241, 245, 249, 0.94)';
+      ctx.strokeStyle = isSel ? '#10b981' : '#0284c7';
+      ctx.lineWidth = isSel ? 2.8 : 1.8;
+      roundRect(ctx, it.x, it.y, it.w, it.d, 5, true, true);
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 1.1;
+      if (it.w >= it.d) {
+        ctx.beginPath(); ctx.moveTo(it.x + 6, it.y + it.d * 0.5); ctx.lineTo(it.x + it.w - 6, it.y + it.d * 0.5); ctx.stroke();
+      } else {
+        ctx.beginPath(); ctx.moveTo(it.x + it.w * 0.5, it.y + 6); ctx.lineTo(it.x + it.w * 0.5, it.y + it.d - 6); ctx.stroke();
+      }
+      ctx.fillStyle = isBlueprint ? '#bae6fd' : '#0369a1';
+      ctx.font = '800 8px Cairo, Segoe UI'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('❄️ ' + (it.hp || '') + 'HP', it.x + it.w / 2, it.y + it.d / 2);
+      ctx.restore();
+      return;
     }
 
     if (it.cat === 'util' && it.icon) {
@@ -4894,6 +5747,10 @@ window.setMode = function(mode) {
   document.getElementById('layers2DCard').style.display = is2D ? 'block' : 'none';
   document.getElementById('controls3DCard').style.display = (mode === '3d') ? 'block' : 'none';
   document.getElementById('controlsWalkCard').style.display = (mode === 'walk') ? 'block' : 'none';
+  const finCard = document.getElementById('finishingCard');
+  if (finCard) finCard.style.display = (mode === '3d' || mode === 'walk') ? 'block' : 'none';
+  const wipeBar = document.getElementById('splitWipeBar');
+  if (wipeBar) wipeBar.style.display = (splitWipeActive && (mode === '3d' || mode === 'walk')) ? 'block' : 'none';
   document.getElementById('rulerToggleBtn').style.display = is2D ? 'inline-block' : 'none';
   document.getElementById('walkControlsHUD').style.display = (mode === 'walk') ? 'flex' : 'none';
   document.getElementById('walkRoomBadge').style.display = (mode === 'walk') ? 'block' : 'none';
@@ -4944,9 +5801,11 @@ function onFurnLayoutChange() {
     ? cloneObj(saved.presets[activePreset])
     : getPresetDefaultFurniture(activePreset);
   _walkSolidCache = null;
+  const isFirstInit = !gl;
   if (gl) rebuildFurniture3D();
   updateEditorUI();
   showInspector(null);
+  if (typeof updateBOMCalculator === 'function') updateBOMCalculator();
   redraw();
 }
 
@@ -5329,13 +6188,18 @@ window.addEventListener('mouseup', e => {
           }
         }
         updateEditorUI(); showInspector(selectedDoor || selectedItem || selectedWall); redraw();
-      } else if (!READ_ONLY_MODE && gl && (currentMode === '3d' || currentMode === 'walk')) {
+      } else if (gl && (currentMode === '3d' || currentMode === 'walk')) {
         const rc = raycast3DFurnOrDoor(mx, my, rect);
-        if (rc && rc.type === 'door') { selectedDoor = rc.door; selectedItem = null; selectedWall = null; }
-        else if (rc && rc.type === 'furn') { selectedItem = rc.item; selectedDoor = null; selectedWall = null; }
-        else if (rc && rc.type === 'wall') { selectedWall = rc.wall; selectedItem = null; selectedDoor = null; }
-        else { selectedItem = null; selectedDoor = null; selectedWall = null; }
-        updateEditorUI(); showInspector(selectedDoor || selectedItem || selectedWall); syncDoorHitMeshes(); updateSelectionBox3D(); redraw();
+        if (READ_ONLY_MODE) {
+          showInspector((rc && rc.type === 'furn') ? rc.item : null);
+          redraw();
+        } else {
+          if (rc && rc.type === 'door') { selectedDoor = rc.door; selectedItem = null; selectedWall = null; }
+          else if (rc && rc.type === 'furn') { selectedItem = rc.item; selectedDoor = null; selectedWall = null; }
+          else if (rc && rc.type === 'wall') { selectedWall = rc.wall; selectedItem = null; selectedDoor = null; }
+          else { selectedItem = null; selectedDoor = null; selectedWall = null; }
+          updateEditorUI(); showInspector(selectedDoor || selectedItem || selectedWall); syncDoorHitMeshes(); updateSelectionBox3D(); redraw();
+        }
       }
     }
   }
@@ -5359,6 +6223,7 @@ canvas.addEventListener('wheel', e => {
 }, { passive: false });
 
 window.addEventListener('keydown', e => {
+  if (e.code === 'Escape' && cinemaMode) { toggleCinemaMode(false); return; }
   if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
   if (e.code === 'Equal' || e.code === 'NumpadAdd') { e.preventDefault(); zoomViewport(1); return; }
   if (e.code === 'Minus' || e.code === 'NumpadSubtract') { e.preventDefault(); zoomViewport(-1); return; }
@@ -5483,12 +6348,20 @@ function stepWalkLoop(ts) {
   if (walkKeys['KeyS'] || walkKeys['ArrowDown'])  { mx -= fx * moveSpeed; my -= fy * moveSpeed; dirty = true; }
   if (walkKeys['KeyD'])                           { mx += rx * moveSpeed; my += ry * moveSpeed; dirty = true; }
   if (walkKeys['KeyA'])                           { mx -= rx * moveSpeed; my -= ry * moveSpeed; dirty = true; }
+  if (Math.abs(joyVec.x) > 0.04 || Math.abs(joyVec.y) > 0.04) {
+    const fwd = -joyVec.y, strf = joyVec.x;
+    mx += (fx * fwd + rx * strf) * moveSpeed * 1.12;
+    my += (fy * fwd + ry * strf) * moveSpeed * 1.12;
+    dirty = true;
+  }
   if (walkKeys['KeyQ'] || walkKeys['ArrowLeft'])  { walkCam.yaw -= turnSpeed; dirty = true; }
   if (walkKeys['KeyE'] || walkKeys['ArrowRight']) { walkCam.yaw += turnSpeed; dirty = true; }
   if (mx !== 0 || my !== 0) moveWalkCamera(mx, my);
   if (dirty) redraw();
   if (walkMediaRecorder && walkMediaRecorder.state === 'recording' && walkMediaRecorder._composite) walkMediaRecorder._composite();
-  if (Object.keys(walkKeys).length > 0 || walkTourActive) walkRafId = requestAnimationFrame(stepWalkLoop);
+  if (Object.keys(walkKeys).length > 0 || walkTourActive || Math.abs(joyVec.x) > 0.04 || Math.abs(joyVec.y) > 0.04) {
+    walkRafId = requestAnimationFrame(stepWalkLoop);
+  }
 }
 
 // 2D Utility Drawing
@@ -5669,6 +6542,471 @@ function bindTouchGestures() {
   }, { passive: false });
 }
 
+// ============================================================================
+// 8. NOVA ARCH 9.0 FINISHING, VOLUMETRIC FX, JOYSTICK, GYRO, HOTSPOTS & BOM
+// ============================================================================
+function showToast(msg, ms = 2600) {
+  const el = document.getElementById('studioToast');
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add('show');
+  if (_toastTimer) clearTimeout(_toastTimer);
+  _toastTimer = setTimeout(() => el.classList.remove('show'), ms);
+}
+
+window.toggleCinemaMode = function(force) {
+  cinemaMode = typeof force === 'boolean' ? force : !cinemaMode;
+  document.body.classList.toggle('cinema-mode', cinemaMode);
+  const btn = document.getElementById('cinemaModeBtn');
+  if (btn) btn.classList.toggle('active', cinemaMode);
+  resizeCanvas();
+  if (cinemaMode) showToast('وضع السينما نشط — اضغط Esc أو ✕ لإظهار القوائم', 2000);
+};
+
+window.toggleFullscreenMode = function() {
+  const el = document.documentElement;
+  const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+  try {
+    if (!fsEl) {
+      if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+      else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+    } else {
+      if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+      else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+    }
+  } catch {
+    toggleCinemaMode();
+  }
+};
+
+window.toggleLightSwitch = function(key) {
+  if (!(key in lightSwitches)) return;
+  lightSwitches[key] = !lightSwitches[key];
+  const idMap = { chandelier: 'swChandelier', cove: 'swCove', linear: 'swLinear', spots: 'swSpots' };
+  const btn = document.getElementById(idMap[key]);
+  if (btn) btn.classList.toggle('active', lightSwitches[key]);
+  redraw();
+};
+
+window.onLightDimmerSlider = function(val) {
+  const pct = Math.max(30, Math.min(140, Number(val) || 100));
+  lightDimmer = pct / 100;
+  const el = document.getElementById('lightDimmerVal');
+  if (el) el.textContent = pct + '%';
+  redraw();
+};
+
+window.toggleTVScreen = function() {
+  tvScreenOn = !tvScreenOn;
+  const btn = document.getElementById('swTvScreen');
+  if (btn) {
+    btn.classList.toggle('active', tvScreenOn);
+    btn.textContent = tvScreenOn ? '📺 الشاشة: شغالة' : '📺 الشاشة: مغلقة';
+  }
+  redraw();
+};
+
+window.setTVBackdropStyle = function(style) {
+  tvBackdropStyle = style || 'wood_marble';
+  if (gl) rebuildFurniture3D();
+  redraw();
+};
+
+window.setWallPaintColor = function(hex, label, btnEl) {
+  wallPaintHex = hex || '#f3f1eb';
+  const lbl = document.getElementById('wallPaintName');
+  if (lbl && label) lbl.textContent = label;
+  document.querySelectorAll('.paint-swatch').forEach(b => b.classList.remove('active'));
+  if (btnEl) btnEl.classList.add('active');
+  redraw();
+};
+
+window.toggleMEPLayer = function(force) {
+  showMEPLayer = typeof force === 'boolean' ? force : !showMEPLayer;
+  const c1 = document.getElementById('chkMEP');
+  const c2 = document.getElementById('chkMEP3D');
+  if (c1) c1.checked = showMEPLayer;
+  if (c2) c2.checked = showMEPLayer;
+  redraw();
+};
+
+window.toggleHotspots = function(force) {
+  showHotspots = typeof force === 'boolean' ? force : !showHotspots;
+  const c1 = document.getElementById('chkHotspots2D');
+  const c2 = document.getElementById('chkHotspots3D');
+  if (c1) c1.checked = showHotspots;
+  if (c2) c2.checked = showHotspots;
+  redraw();
+};
+
+window.toggleSplitWipe = function(force) {
+  splitWipeActive = typeof force === 'boolean' ? force : !splitWipeActive;
+  const c = document.getElementById('chkSplitWipe');
+  if (c) c.checked = splitWipeActive;
+  const bar = document.getElementById('splitWipeBar');
+  if (bar) {
+    bar.style.display = (splitWipeActive && (currentMode === '3d' || currentMode === 'walk')) ? 'block' : 'none';
+    bar.style.left = (splitWipeRatio * 100).toFixed(1) + '%';
+  }
+  redraw();
+};
+
+window.toggleVolumetricFX = function(force) {
+  volumetricFXEnabled = typeof force === 'boolean' ? force : !volumetricFXEnabled;
+  const c = document.getElementById('chkVolumetricFX');
+  if (c) c.checked = volumetricFXEnabled;
+  if (volumetricFXEnabled) ensureFXLoop();
+  redraw();
+};
+
+function ensureFXLoop() {
+  if (fxAnimRafId) return;
+  let lastFxRender = 0;
+  function stepFX(ts) {
+    fxAnimRafId = null;
+    if (!volumetricFXEnabled) return;
+    if ((currentMode === '3d' || currentMode === 'walk') && gl && ts - lastFxRender > 48) {
+      lastFxRender = ts;
+      const t = ts * 0.0014;
+      // Cloth simulation wave on sheer curtains
+      if (gl.curtainMeshes && gl.curtainMeshes.length) {
+        gl.curtainMeshes.forEach(cm => {
+          const pos = cm.geometry.attributes.position;
+          const base = cm.userData.basePos;
+          const ph = cm.userData.phase || 0;
+          if (!pos || !base) return;
+          for (let i = 0; i < pos.count; i++) {
+            const bx = base[i * 3], by = base[i * 3 + 1], bz = base[i * 3 + 2];
+            const weight = Math.max(0, 0.5 - by / 260);
+            const ripple = Math.sin(t * 1.4 + by * 0.03 + ph) * 2.2 + Math.cos(t * 2.1 + bx * 0.14) * 1.1;
+            pos.setXYZ(i, bx, by, bz + ripple * weight);
+          }
+          pos.needsUpdate = true;
+        });
+      }
+      // GPU dust motes gentle upward drift
+      if (gl.dustPoints && gl.dustPoints.geometry) {
+        const dp = gl.dustPoints.geometry.attributes.position;
+        const db = gl.dustPoints.userData.basePos;
+        const ds = gl.dustPoints.userData.seeds;
+        for (let i = 0; i < dp.count; i++) {
+          const s = ds[i];
+          dp.setXYZ(
+            i,
+            db[i * 3] + Math.sin(t * 0.5 + s) * 12,
+            db[i * 3 + 1] + ((t * 6 + s * 10) % 40) - 20,
+            db[i * 3 + 2] + Math.cos(t * 0.45 + s) * 12
+          );
+        }
+        dp.needsUpdate = true;
+      }
+      if (!activeDrag && !walkTourActive && Object.keys(walkKeys).length === 0) {
+        redraw();
+      }
+    }
+    fxAnimRafId = requestAnimationFrame(stepFX);
+  }
+  fxAnimRafId = requestAnimationFrame(stepFX);
+}
+
+function bindWalkJoystick() {
+  const base = document.getElementById('walkJoyBase');
+  const knob = document.getElementById('walkJoyKnob');
+  if (!base || !knob) return;
+  const maxR = 25;
+  let activePid = null;
+
+  function updateJoy(clientX, clientY) {
+    const r = base.getBoundingClientRect();
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    let dx = clientX - cx, dy = clientY - cy;
+    const dist = Math.hypot(dx, dy);
+    if (dist > maxR) { dx = (dx / dist) * maxR; dy = (dy / dist) * maxR; }
+    knob.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)`;
+    joyVec.x = dx / maxR;
+    joyVec.y = dy / maxR;
+    stopWalkTour();
+    ensureWalkLoop();
+  }
+  function resetJoy() {
+    activePid = null;
+    knob.classList.remove('dragging');
+    knob.style.transform = 'translate(0px, 0px)';
+    joyVec.x = 0; joyVec.y = 0;
+  }
+
+  base.addEventListener('pointerdown', e => {
+    e.preventDefault(); e.stopPropagation();
+    activePid = e.pointerId;
+    knob.classList.add('dragging');
+    try { base.setPointerCapture(e.pointerId); } catch {}
+    updateJoy(e.clientX, e.clientY);
+  });
+  base.addEventListener('pointermove', e => {
+    if (activePid !== e.pointerId) return;
+    e.preventDefault();
+    updateJoy(e.clientX, e.clientY);
+  });
+  base.addEventListener('pointerup', e => { if (activePid === e.pointerId) resetJoy(); });
+  base.addEventListener('pointercancel', () => resetJoy());
+}
+
+function bindSplitWipe() {
+  const handle = document.getElementById('splitWipeHandle');
+  const bar = document.getElementById('splitWipeBar');
+  const vp = document.getElementById('viewport');
+  if (!handle || !bar || !vp) return;
+  let draggingWipe = false;
+  function updateWipeX(clientX) {
+    const r = vp.getBoundingClientRect();
+    splitWipeRatio = Math.max(0.08, Math.min(0.92, (clientX - r.left) / Math.max(1, r.width)));
+    bar.style.left = (splitWipeRatio * 100).toFixed(1) + '%';
+    redraw();
+  }
+  handle.addEventListener('pointerdown', e => {
+    e.preventDefault(); e.stopPropagation();
+    draggingWipe = true;
+    try { handle.setPointerCapture(e.pointerId); } catch {}
+  });
+  handle.addEventListener('pointermove', e => {
+    if (!draggingWipe) return;
+    e.preventDefault();
+    updateWipeX(e.clientX);
+  });
+  handle.addEventListener('pointerup', () => { draggingWipe = false; });
+  handle.addEventListener('pointercancel', () => { draggingWipe = false; });
+}
+
+window.toggleGyroLook = async function() {
+  if (gyroActive) {
+    gyroActive = false; gyroLast = null;
+    if (gyroWatchTimer) { clearTimeout(gyroWatchTimer); gyroWatchTimer = null; }
+    document.getElementById('walkHudGyroBtn')?.classList.remove('active');
+    document.getElementById('walkGyroBtn')?.classList.remove('active');
+    showToast('تم إيقاف الجيروسكوب');
+    return;
+  }
+  if (typeof DeviceOrientationEvent === 'undefined') {
+    showToast('الجيروسكوب متاح فقط على الموبايل/التابلت — اسحب بالماوس للنظر 360°');
+    return;
+  }
+  try {
+    if (typeof DeviceOrientationEvent.requestPermission === 'function') {
+      const st = await DeviceOrientationEvent.requestPermission();
+      if (st !== 'granted') { showToast('لم يتم منح إذن حساس الحركة'); return; }
+    }
+  } catch {
+    showToast('تعذر تفعيل إذن حساس الحركة'); return;
+  }
+
+  gyroActive = true; gyroLast = null;
+  document.getElementById('walkHudGyroBtn')?.classList.add('active');
+  document.getElementById('walkGyroBtn')?.classList.add('active');
+  if (currentMode !== 'walk') setMode('walk');
+  let gotEvent = false;
+  if (!gyroBound) {
+    gyroBound = true;
+    window.addEventListener('deviceorientation', ev => {
+      if (!gyroActive || currentMode !== 'walk') return;
+      if (ev.alpha === null || ev.beta === null) return;
+      gotEvent = true;
+      if (!gyroLast) { gyroLast = { a: ev.alpha, b: ev.beta }; return; }
+      let da = ev.alpha - gyroLast.a;
+      if (da > 180) da -= 360;
+      if (da < -180) da += 360;
+      const db = ev.beta - gyroLast.b;
+      gyroLast = { a: ev.alpha, b: ev.beta };
+      stopWalkTour();
+      walkCam.yaw -= (da * Math.PI) / 180;
+      walkCam.pitch = Math.max(-0.55, Math.min(0.55, walkCam.pitch + (db * Math.PI) / 260));
+      redraw();
+    });
+  }
+  showToast('🧭 الجيروسكوب نشط — حرك الموبايل يمين ويسار للاستكشاف');
+  gyroWatchTimer = setTimeout(() => {
+    if (!gotEvent && gyroActive) {
+      gyroActive = false;
+      document.getElementById('walkHudGyroBtn')?.classList.remove('active');
+      document.getElementById('walkGyroBtn')?.classList.remove('active');
+      showToast('لم يُكتشف حساس جيروسكوب على هذا الجهاز — اسحب الشاشة أو استخدم الجويستيك');
+    }
+  }, 1200);
+};
+
+const APT_HOTSPOTS = [
+  { num: 1,  id: 'l_rec_ch',  title: 'نجفة الكريستال',      y: 235 },
+  { num: 2,  id: 'd_buffet',  title: 'حائط TV + بوفيه زمردة', y: 125 },
+  { num: 3,  id: 'p1_ln',     altId: 'p2_s1', title: 'ركنة عمولة 4م', y: 68 },
+  { num: 4,  id: 'd_table',   title: 'سفرة زمردة 180سم',    y: 88 },
+  { num: 5,  id: 'k_stove',   title: 'مطبخ المهندس',        y: 115 },
+  { num: 6,  id: 'b_shower',  title: 'حمام وسيراميك خفيف', y: 110 },
+  { num: 7,  id: 'm_ward',    title: 'دولاب ماستر بلازا 3م', y: 145 },
+  { num: 8,  id: 'kd_bed1',   title: 'غرفة أطفال خفرع',     y: 78 },
+  { num: 9,  id: 'ac_rec',    title: 'تكييف انفرتر 2.25HP', y: 225 },
+  { num: 10, id: 'u_elec',    title: 'لوحة الكهرباء MEP',   y: 155 }
+];
+
+let _hotspotEls = null;
+function updateHotspotOverlay(W, H, projFn) {
+  const layer = document.getElementById('hotspotLayer');
+  if (!layer) return;
+  if (!showHotspots || cinemaMode || rulerActive) {
+    layer.style.display = 'none';
+    return;
+  }
+  layer.style.display = 'block';
+  const items = getActiveFurnLayout();
+  if (!_hotspotEls) {
+    _hotspotEls = {};
+    layer.innerHTML = '';
+    APT_HOTSPOTS.forEach(hs => {
+      const btn = document.createElement('button');
+      btn.className = 'hotspot-pin';
+      btn.type = 'button';
+      btn.innerHTML = `<span class="hotspot-ring">${hs.num}</span><span class="hs-lbl">${hs.title}</span>`;
+      btn.addEventListener('click', e => {
+        e.stopPropagation();
+        const cur = getActiveFurnLayout().find(it => it.id === hs.id || (hs.altId && it.id === hs.altId));
+        if (cur) showInspector(cur);
+      });
+      layer.appendChild(btn);
+      _hotspotEls[hs.num] = btn;
+    });
+  }
+
+  APT_HOTSPOTS.forEach(hs => {
+    const btn = _hotspotEls[hs.num];
+    const it = items.find(x => x.id === hs.id || (hs.altId && x.id === hs.altId));
+    if (!it) { btn.style.display = 'none'; return; }
+    const wx = it.x + it.w / 2, wz = it.y + it.d / 2;
+    const wy = currentMode === 'blueprint' || currentMode === 'colored' ? 0 : Math.min(245, hs.y || ((it.elev || 3) + (it.h || 50) * 0.6));
+    if (currentMode === 'walk') {
+      const d = Math.hypot(wx - walkCam.x, wz - walkCam.y);
+      if (d > 540 || d < 35) { btn.style.display = 'none'; return; }
+    }
+    const p = projFn(wx, wy, wz);
+    if (!p || p.x < 28 || p.x > W - 28 || p.y < 36 || p.y > H - 56) {
+      btn.style.display = 'none';
+      return;
+    }
+    btn.style.display = 'inline-flex';
+    btn.style.left = p.x.toFixed(1) + 'px';
+    btn.style.top = p.y.toFixed(1) + 'px';
+  });
+}
+
+function computeApartmentBOM() {
+  const furn = getActiveFurnLayout();
+  let linearCm = 0, spots = 0, chandeliers = 0, speakers = 0, acUnits = 0, acTotalHp = 0;
+  furn.forEach(it => {
+    if (it.kind === 'lamp_led_strip') linearCm += Math.max(it.w || 0, it.d || 0);
+    else if (it.kind === 'lamp_spot') spots++;
+    else if (it.kind === 'lamp_chandelier') chandeliers++;
+    else if (it.kind === 'ceiling_speaker') speakers++;
+    else if (it.kind === 'ac_split') { acUnits++; acTotalHp += Number(it.hp || 1.5); }
+  });
+  const linearM = +(linearCm / 100).toFixed(1);
+  const drivers24V = Math.max(1, Math.ceil(linearM / 5));
+
+  // Gypsum cove LED perimeter from live gypsum rooms
+  let coveCm = 0;
+  APT.rooms.filter(r => r.gypsum).forEach(r => {
+    coveCm += 2 * (Math.max(20, r.w - 80) + Math.max(20, r.h - 80));
+  });
+  const coveM = +(coveCm / 100).toFixed(1);
+
+  // Flooring areas (cm² -> m²) + 10% cutting waste
+  let recBedM2 = 0, wetFloorM2 = 0, balcM2 = 0;
+  APT.rooms.forEach(r => {
+    const a = (r.w * r.h) / 10000;
+    if (r.floor === 'marble' || r.floor === 'corridor' || r.floor === 'white_marble') recBedM2 += a;
+    else if (r.floor === 'kitchen_tile' || r.floor === 'bath_tile') wetFloorM2 += a;
+    else if (r.floor === 'balcony') balcM2 += a;
+  });
+  const porcelainBuy = +(recBedM2 * 1.10).toFixed(1);
+  const wetWallM2 = 2 * ((245 + 355) / 100) * 2.7 + 2 * ((245 + 295) / 100) * 2.7 - 4.5;
+  const wetCeramicBuy = +((wetFloorM2 + wetWallM2) * 1.10).toFixed(1);
+  const balcBuy = +(balcM2 * 1.10).toFixed(1);
+
+  // Wall paint area (net painted cream walls * 2.7m - doors - windows)
+  let paintLenM = 0;
+  APT.baseWalls.forEach(bw => {
+    if (bw.mat && (bw.mat.includes('kitchen') || bw.mat.includes('bath') || bw.mat === 'terracotta')) return;
+    paintLenM += Math.hypot(bw.x2 - bw.x1, bw.y2 - bw.y1) / 100;
+  });
+  const openDeduct = APT.doors.length * 1.9 + APT.windows.length * 1.8;
+  const netPaintM2 = +Math.max(40, paintLenM * 2 * 2.7 - openDeduct).toFixed(1);
+  const paintPails15L = Math.max(1, Math.ceil(netPaintM2 / 48));
+  const mepCount = (APT.mepPoints || []).length;
+
+  return {
+    linearM, drivers24V, coveM, chandeliers, spots, speakers,
+    acUnits, acTotalHp, porcelainBuy, wetCeramicBuy, balcBuy,
+    netPaintM2, paintPails15L, mepCount
+  };
+}
+
+function updateBOMCalculator() {
+  const el = document.getElementById('bomContent');
+  if (!el) return;
+  const b = computeApartmentBOM();
+  el.innerHTML = `
+    <div class="bom-grid">
+      <div class="bom-stat">
+        <div class="bom-k">➖ ليد بروفايل السقف</div>
+        <div class="bom-v">${b.linearM} م</div>
+        <div class="bom-s">${b.drivers24V} ترانس 24V</div>
+      </div>
+      <div class="bom-stat">
+        <div class="bom-k">🌟 ليد الجبس بورد</div>
+        <div class="bom-v">${b.coveM} م</div>
+        <div class="bom-s">${b.spots} سبوت • ${b.chandeliers} نجفة</div>
+      </div>
+      <div class="bom-stat">
+        <div class="bom-k">❄️ تكييفات + صوت</div>
+        <div class="bom-v">${b.acUnits} وحدات (${b.acTotalHp} حصان)</div>
+        <div class="bom-s">${b.speakers} سماعات • ${b.mepCount} نقطة MEP</div>
+      </div>
+      <div class="bom-stat">
+        <div class="bom-k">🎨 دهانات (+وجهين)</div>
+        <div class="bom-v">${b.netPaintM2} م²</div>
+        <div class="bom-s">${b.paintPails15L} بستلة 15 لتر</div>
+      </div>
+    </div>
+    <table class="schedule">
+      <tbody>
+        <tr><td>🪨 بورسلين/رخام (+10% هالك)</td><td>أرضيات</td><td><strong>${b.porcelainBuy} م²</strong></td></tr>
+        <tr><td>🧱 سيراميك مطبخ وحمام (+10%)</td><td>أرض + حوائط</td><td><strong>${b.wetCeramicBuy} م²</strong></td></tr>
+        <tr><td>☀️ سيراميك البلكونة (+10%)</td><td>خارجي</td><td><strong>${b.balcBuy} م²</strong></td></tr>
+      </tbody>
+    </table>`;
+}
+
+window.exportBOMReport = function() {
+  const b = computeApartmentBOM();
+  const rows = [
+    ['البند', 'الكمية', 'الوحدة', 'ملاحظات'],
+    ['ليد بروفايل سقف', b.linearM, 'متر طولي', `يحتاج ${b.drivers24V} ترانس 24V`],
+    ['ليد مخفي للجبس بورد (Cove)', b.coveM, 'متر طولي', '4 غرف ببيت نور'],
+    ['سبوتات ليد غاطسة', b.spots, 'قطعة', 'سقف الجبس بورد'],
+    ['نجف كريستال', b.chandeliers, 'قطعة', 'الصالة'],
+    ['سماعات سقف بلوتوث', b.speakers, 'سماعة', '6.5 بوصة'],
+    ['تكييفات سبليت انفرتر', b.acUnits, 'وحدة', `إجمالي ${b.acTotalHp} حصان (صالة+صالون+أطفال+ماستر)`],
+    ['نقاط كهرباء وداتا MEP', b.mepCount, 'نقطة', 'مفاتيح + برايز + تكييف + فايبر'],
+    ['بورسلين/رخام الأرضيات (+10% هالك)', b.porcelainBuy, 'م²', 'صالة + غرف + طرقات'],
+    ['سيراميك مطبخ وحمام (+10% هالك)', b.wetCeramicBuy, 'م²', 'أرضيات + حوائط ارتفاع 2.7م'],
+    ['سيراميك البلكونة (+10% هالك)', b.balcBuy, 'م²', 'خارجي'],
+    ['دهان حوائط صافي', b.netPaintM2, 'م²', `حوالي ${b.paintPails15L} بستلة 15 لتر (${wallPaintHex})`]
+  ];
+  const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\r\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'Zedan_Apartment_BOM_Quantities.csv'; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  showToast('📋 تم تصدير ملف مقايسة الخامات (CSV)');
+};
+
 (function init() {
   if (READ_ONLY_MODE) {
     document.body.classList.add('readonly-mode');
@@ -5680,7 +7018,13 @@ function bindTouchGestures() {
   loadSavedState();
   populateDoorWallDropdown();
   bindWalkPadButtons();
+  bindWalkJoystick();
+  bindSplitWipe();
   bindTouchGestures();
+  updateBOMCalculator();
+  toggleHotspots(showHotspots);
+  ensureFXLoop();
+  document.addEventListener('fullscreenchange', () => resizeCanvas());
   if (typeof THREE === 'undefined' && window.__loadThreeCDN && window.__threeStatus !== 'software_3d') {
     window.__loadThreeCDN(false);
   }
