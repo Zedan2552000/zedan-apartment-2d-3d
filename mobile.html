@@ -1437,7 +1437,7 @@
           <div class="control-row"><label class="toggle-label"><input type="checkbox" id="chkSplitWipe" onchange="toggleSplitWipe(this.checked)"> ✨ مقارنة قبل/بعد (سلايدر متوهج)</label></div>
           <div class="control-row"><label class="toggle-label"><input type="checkbox" id="chkVolumetricFX" checked onchange="toggleVolumetricFX(this.checked)"> ☀️ أشعة شمس + ذرات غبار + ستائر متحركة</label></div>
           <div class="control-row"><label class="toggle-label"><input type="checkbox" id="chkHotspots3D" onchange="toggleHotspots(this.checked)"> 📍 نقاط المعلومات التفاعلية</label></div>
-          <div class="control-row"><label class="toggle-label"><input type="checkbox" id="chkMEP3D" onchange="toggleMEPLayer(this.checked)"> ⚡ مخارج الكهرباء والـ MEP (3D)</label></div>
+          <div class="control-row"><label class="toggle-label"><input type="checkbox" id="chkMEP3D" checked onchange="toggle3DSwitches(this.checked)"> 🔌 الفيش ومفاتيح الكهرباء التفاعلية (3D)</label></div>
         </div>
       </div>
 
@@ -1579,39 +1579,34 @@ const APT = {
     { x: 214, y: 492, icon: '♨️', label: 'السخان',        color: '#fb923c', dx: 0,   dy: 22 }
   ],
   mepPoints: [
-    // Switches (H=120cm)
-    { id: 'sw_main',  x: 675,  y: 380,  h: 120, type: 'switch', room: 'reception', label: 'مفتاح رئيسي الصالة (4 خط)' },
-    { id: 'sw_kit',   x: 237,  y: 248,  h: 120, type: 'switch', room: 'kitchen',   label: 'مفتاح المطبخ' },
-    { id: 'sw_ent',   x: 412,  y: 648,  h: 120, type: 'switch', room: 'entry',     label: 'مفتاح ديفياتير الممر' },
-    { id: 'sw_bth',   x: 253,  y: 658,  h: 120, type: 'switch', room: 'bath',      label: 'مفتاح الحمام والسخان' },
-    { id: 'sw_sal',   x: 272,  y: 768,  h: 120, type: 'switch', room: 'salon',     label: 'مفتاح الصالون' },
-    { id: 'sw_kid',   x: 530,  y: 768,  h: 120, type: 'switch', room: 'kids',      label: 'مفتاح غرفة الأطفال' },
-    { id: 'sw_mst',   x: 873,  y: 762,  h: 120, type: 'switch', room: 'master',    label: 'مفتاح الماستر' },
+    // Switches (H=120cm, flush on inner wall faces with exact rotY)
+    { id: 'sw_main',  x: 668,   y: 379.5, h: 120, rotY: Math.PI,     type: 'switch', room: 'reception', label: 'مفتاح رئيسي الصالة (4 خط)' },
+    { id: 'sw_kit',   x: 237.5, y: 245,   h: 120, rotY: -Math.PI/2,  type: 'switch', room: 'kitchen',   label: 'مفتاح المطبخ' },
+    { id: 'sw_ent',   x: 413.5, y: 635,   h: 120, rotY: -Math.PI/2,  type: 'switch', room: 'entry',     label: 'مفتاح ديفياتير الممر' },
+    { id: 'sw_bth',   x: 252.5, y: 655,   h: 120, rotY: Math.PI/2,   type: 'switch', room: 'bath',      label: 'مفتاح الحمام والسخان' },
+    { id: 'sw_sal',   x: 268,   y: 767.5, h: 120, rotY: 0,           type: 'switch', room: 'salon',     label: 'مفتاح الصالون' },
+    { id: 'sw_kid',   x: 545,   y: 767.5, h: 120, rotY: 0,           type: 'switch', room: 'kids',      label: 'مفتاح غرفة الأطفال' },
+    { id: 'sw_mst',   x: 873.5, y: 768,   h: 120, rotY: Math.PI/2,   type: 'switch', room: 'master',    label: 'مفتاح الماستر' },
     // Power Sockets
-    { id: 'sk_kit1',  x: 16,   y: 125,  h: 110, type: 'socket', room: 'kitchen',   label: 'فيشتين رخامة مطبخ 1' },
-    { id: 'sk_kit2',  x: 235,  y: 90,   h: 110, type: 'socket', room: 'kitchen',   label: 'فيشتين رخامة مطبخ 2' },
-    { id: 'sk_frdg',  x: 235,  y: 185,  h: 150, type: 'socket', room: 'kitchen',   label: 'بريزة ثلاجة (150سم)' },
-    { id: 'sk_micr',  x: 16,   y: 285,  h: 150, type: 'socket', room: 'kitchen',   label: 'بريزة فرن ومايكرويف' },
-    { id: 'sk_beko',  x: 16,   y: 185,  h: 60,  type: 'socket', room: 'kitchen',   label: 'بريزة غسالة صحون بيكو' },
-    { id: 'sk_wash',  x: 182,  y: 365,  h: 110, type: 'socket', room: 'washer',    label: 'بريزة غسالة ملابس' },
-    { id: 'sk_tv',    x: 530,  y: 380,  h: 60,  type: 'socket', room: 'reception', label: 'مجموعة برايز شاشة وبوفيه' },
-    { id: 'sk_sofa',  x: 475,  y: 12,   h: 30,  type: 'socket', room: 'reception', label: 'بريزة ركنة' },
-    { id: 'sk_sal',   x: 12,   y: 1050, h: 30,  type: 'socket', room: 'salon',     label: 'بريزة خدمة الصالون' },
-    { id: 'sk_kid',   x: 645,  y: 1170, h: 60,  type: 'socket', room: 'kids',      label: 'بريزة كمود الأطفال' },
-    { id: 'sk_mst1',  x: 1200, y: 845,  h: 60,  type: 'socket', room: 'master',    label: 'بريزة كمود ماستر يمين' },
-    { id: 'sk_mst2',  x: 1200, y: 1080, h: 60,  type: 'socket', room: 'master',    label: 'بريزة كمود ماستر شمال' },
-    { id: 'sk_mdrs',  x: 1045, y: 668,  h: 110, type: 'socket', room: 'master',    label: 'بريزة تسريحة بلازا' },
-    { id: 'sk_balc',  x: 1218, y: 780,  h: 110, type: 'socket', room: 'balcony',   label: 'بريزة بلكونة ضد الماء' },
-    // AC 20A Power Spurs (H=218cm)
-    { id: 'ac_sp_rec',x: 632,  y: 10,   h: 218, type: 'ac_spur',room: 'reception', label: 'مفتاح تكييف الصالة 20A' },
-    { id: 'ac_sp_sal',x: 10,   y: 915,  h: 218, type: 'ac_spur',room: 'salon',     label: 'مفتاح تكييف الصالون 20A' },
-    { id: 'ac_sp_kid',x: 856,  y: 975,  h: 218, type: 'ac_spur',room: 'kids',      label: 'مفتاح تكييف الأطفال 20A' },
-    { id: 'ac_sp_mst',x: 1098, y: 668,  h: 218, type: 'ac_spur',room: 'master',    label: 'مفتاح تكييف الماستر 20A' },
+    { id: 'sk_kit1',  x: 9,     y: 125,   h: 110, rotY: Math.PI/2,   type: 'socket', room: 'kitchen',   label: 'فيشتين رخامة مطبخ 1' },
+    { id: 'sk_kit2',  x: 237.5, y: 90,    h: 110, rotY: -Math.PI/2,  type: 'socket', room: 'kitchen',   label: 'فيشتين رخامة مطبخ 2' },
+    { id: 'sk_frdg',  x: 237.5, y: 185,   h: 150, rotY: -Math.PI/2,  type: 'socket', room: 'kitchen',   label: 'بريزة ثلاجة (150سم)' },
+    { id: 'sk_micr',  x: 9,     y: 285,   h: 150, rotY: Math.PI/2,   type: 'socket', room: 'kitchen',   label: 'بريزة فرن ومايكرويف' },
+    { id: 'sk_beko',  x: 9,     y: 185,   h: 60,  rotY: Math.PI/2,   type: 'socket', room: 'kitchen',   label: 'بريزة غسالة صحون بيكو' },
+    { id: 'sk_wash',  x: 182,   y: 362.5, h: 110, rotY: 0,           type: 'socket', room: 'washer',    label: 'بريزة غسالة ملابس' },
+    { id: 'sk_tv',    x: 530,   y: 379.5, h: 125, rotY: Math.PI,     type: 'socket', room: 'reception', label: 'فيشة التلفزيون سامسونج 55"' },
+    { id: 'sk_sofa',  x: 475,   y: 9,     h: 45,  rotY: 0,           type: 'socket', room: 'reception', label: 'بريزة الانتريه' },
+    { id: 'sk_sal',   x: 9,     y: 840,   h: 60,  rotY: Math.PI/2,   type: 'socket', room: 'salon',     label: 'بريزة خدمة الصالون' },
+    { id: 'sk_kid',   x: 645,   y: 1171,  h: 60,  rotY: Math.PI,     type: 'socket', room: 'kids',      label: 'بريزة كمود الأطفال' },
+    { id: 'sk_mst1',  x: 1201,  y: 845,   h: 60,  rotY: -Math.PI/2,  type: 'socket', room: 'master',    label: 'بريزة كمود ماستر يمين' },
+    { id: 'sk_mst2',  x: 1201,  y: 1080,  h: 60,  rotY: -Math.PI/2,  type: 'socket', room: 'master',    label: 'بريزة كمود ماستر شمال' },
+    { id: 'sk_mdrs',  x: 1045,  y: 669,   h: 110, rotY: 0,           type: 'socket', room: 'master',    label: 'بريزة تسريحة بلازا' },
+    { id: 'sk_balc',  x: 1219,  y: 780,   h: 110, rotY: Math.PI/2,   type: 'socket', room: 'balcony',   label: 'بريزة بلكونة ضد الماء' },
     // Data, Smart TV, Intercom & 24V Drivers
-    { id: 'dt_tv',    x: 554,  y: 380,  h: 135, type: 'data',   room: 'reception', label: 'دش + LAN مخفي خلف الشاشة' },
-    { id: 'dt_rtr',   x: 414,  y: 455,  h: 220, type: 'data',   room: 'entry',     label: 'نقطة راوتر فايبر رئيسي' },
-    { id: 'dt_cam',   x: 658,  y: 380,  h: 145, type: 'data',   room: 'reception', label: 'انتركم ذكي (IMG_8888)' },
-    { id: 'dt_drv',   x: 330,  y: 668,  h: 260, type: 'data',   room: 'corridor',  label: 'ترانس ليد بروفايل 24V' }
+    { id: 'dt_tv',    x: 556,   y: 379.5, h: 145, rotY: Math.PI,     type: 'data',   room: 'reception', label: 'دش + LAN مخفي خلف الشاشة' },
+    { id: 'dt_rtr',   x: 413.5, y: 455,   h: 215, rotY: -Math.PI/2,  type: 'data',   room: 'entry',     label: 'نقطة راوتر فايبر رئيسي' },
+    { id: 'dt_cam',   x: 642,   y: 379.5, h: 145, rotY: Math.PI,     type: 'data',   room: 'reception', label: 'انتركم ذكي (IMG_8888)' },
+    { id: 'dt_drv',   x: 330,   y: 667.5, h: 255, rotY: 0,           type: 'data',   room: 'corridor',  label: 'ترانس ليد بروفايل 24V' }
   ]
 };
 
@@ -1805,6 +1800,9 @@ let _walkSolidCache = null;
 
 // NOVA ARCH 9.0 Finishing, Lighting, Cinematic & Interactive Showcase State
 const lightSwitches = { chandelier: true, cove: true, linear: true, spots: true };
+const roomLightsOn = { reception: true, kitchen: true, bath: true, entry: true, corridor: true, salon: true, kids: true, master: true };
+const mepStates = {};
+let show3DSwitches = true;
 let lightDimmer = 1.0;
 let tvScreenOn = true;
 let tvBackdropStyle = 'wood_marble';
@@ -3213,14 +3211,14 @@ function initWebGL() {
 
     const interiorLights = [];
     const lightSpecs = [
-      { x: 525, z: 194, y: 245, warmCol: 0xffd28a, coolCol: 0xf1f7ff, baseI: 42000, dist: 720 },
-      { x: 122, z: 175, y: 245, warmCol: 0xfff5e4, coolCol: 0xf8fafc, baseI: 32000, dist: 480 },
-      { x: 122, z: 600, y: 245, warmCol: 0xfff5e4, coolCol: 0xf8fafc, baseI: 26000, dist: 420 },
-      { x: 330, z: 510, y: 245, warmCol: 0xfff3de, coolCol: 0xeef6ff, baseI: 24000, dist: 500 },
-      { x: 555, z: 710, y: 245, warmCol: 0xfff3de, coolCol: 0xeef6ff, baseI: 24000, dist: 560 },
-      { x: 211, z: 970, y: 245, warmCol: 0xffd594, coolCol: 0xf1f7ff, baseI: 38000, dist: 600 },
-      { x: 643, z: 970, y: 245, warmCol: 0xffd594, coolCol: 0xf1f7ff, baseI: 38000, dist: 620 },
-      { x: 1037,z: 920, y: 245, warmCol: 0xffd594, coolCol: 0xf1f7ff, baseI: 40000, dist: 650 }
+      { room: 'reception', x: 525, z: 194, y: 245, warmCol: 0xffd28a, coolCol: 0xf1f7ff, baseI: 42000, dist: 720 },
+      { room: 'kitchen',   x: 122, z: 175, y: 245, warmCol: 0xfff5e4, coolCol: 0xf8fafc, baseI: 32000, dist: 480 },
+      { room: 'bath',      x: 122, z: 600, y: 245, warmCol: 0xfff5e4, coolCol: 0xf8fafc, baseI: 26000, dist: 420 },
+      { room: 'entry',     x: 330, z: 510, y: 245, warmCol: 0xfff3de, coolCol: 0xeef6ff, baseI: 24000, dist: 500 },
+      { room: 'corridor',  x: 555, z: 710, y: 245, warmCol: 0xfff3de, coolCol: 0xeef6ff, baseI: 24000, dist: 560 },
+      { room: 'salon',     x: 211, z: 970, y: 245, warmCol: 0xffd594, coolCol: 0xf1f7ff, baseI: 38000, dist: 600 },
+      { room: 'kids',      x: 643, z: 970, y: 245, warmCol: 0xffd594, coolCol: 0xf1f7ff, baseI: 38000, dist: 620 },
+      { room: 'master',    x: 1037,z: 920, y: 245, warmCol: 0xffd594, coolCol: 0xf1f7ff, baseI: 40000, dist: 650 }
     ];
     lightSpecs.forEach(ls => {
       const pl = new THREE.PointLight(ls.warmCol, ls.baseI, ls.dist, 1.85);
@@ -3234,7 +3232,7 @@ function initWebGL() {
       renderer, scene, camera, sunLight, hemiLight, ambientLight,
       archGroup, ceilingGroup, furnGroup, doorHitGroup, mepGroup, volumetricGroup, selOutline,
       doorPivots: [], curtainMeshes: [], dustPoints: null, beamMats: [],
-      tvScreenMesh: null, tvAmbiMesh: null, furnMap: {}, interiorLights, mats, builtWallH: -1
+      tvScreenMesh: null, tvAmbiMesh: null, furnMap: {}, mepMap: {}, interiorLights, mats, builtWallH: -1
     };
     window.__threeStatus = 'ready';
     rebuildArchitecture3D(currentMode === 'walk' ? 270 : parseFloat(document.getElementById('wallHSlider').value));
@@ -3293,15 +3291,79 @@ function addWallSwitchPlate(parent, x, y, z, rotY, isDouble, m) {
 function rebuildMEP3D() {
   if (!gl || !gl.mepGroup) return;
   clearGroup(gl.mepGroup);
-  const typeCols = { switch: 0x38bdf8, socket: 0xf59e0b, ac_spur: 0x0ea5e9, data: 0xa855f7 };
+  gl.mepMap = {};
+  const m = gl.mats;
+
   (APT.mepPoints || []).forEach(pt => {
-    const col = typeCols[pt.type] || 0x38bdf8;
-    const plate = new THREE.Mesh(
-      new THREE.BoxGeometry(9, 9, 2.2),
-      new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.75, roughness: 0.25 })
+    if (!(pt.id in mepStates)) mepStates[pt.id] = true;
+    const isOn = pt.type === 'switch' ? (roomLightsOn[pt.room] !== false) : (mepStates[pt.id] !== false);
+    const grp = new THREE.Group();
+    grp.position.set(pt.x, pt.h || 120, pt.y);
+    grp.rotation.y = pt.rotY || 0;
+    grp.userData = { mepId: pt.id, baseH: pt.h || 120 };
+
+    const rockers = [];
+    let ledMat = null;
+
+    if (pt.type === 'switch') {
+      // Realistic 3-Gang Glossy Modular Wall Switch (matches IMG_9654 / IMG_9398)
+      addMesh(grp, rBox(14.5, 9.6, 1.3, 0.9), m.ducoWhite, 0, 0, 0.65, false, true);
+      addMesh(grp, new THREE.BoxGeometry(12.2, 7.2, 0.6), m.alumCream, 0, 0, 1.15, false, false);
+      ledMat = new THREE.MeshStandardMaterial({
+        color: isOn ? 0x38bdf8 : 0x334155,
+        emissive: isOn ? 0x38bdf8 : 0x000000,
+        emissiveIntensity: isOn ? 1.8 : 0,
+        roughness: 0.2
+      });
+      [-3.5, 0, 3.5].forEach(rx => {
+        const rk = new THREE.Group();
+        rk.position.set(rx, 0, 1.45);
+        rk.rotation.x = isOn ? -0.15 : 0.15;
+        addMesh(rk, rBox(3.1, 6.2, 0.9, 0.4), m.porcelain, 0, 0, 0, false, false);
+        addMesh(rk, new THREE.BoxGeometry(1.6, 0.65, 0.35), ledMat, 0, 2.0, 0.5, false, false);
+        grp.add(rk);
+        rockers.push(rk);
+      });
+    } else if (pt.type === 'socket') {
+      // Double Wall Power Socket + Live Status LED (matches IMG_9398 / IMG_8888)
+      addMesh(grp, rBox(14.5, 9.4, 1.2, 0.9), m.ducoWhite, 0, 0, 0.6, false, true);
+      [-3.4, 3.4].forEach(sx => {
+        const well = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2.1, 0.7, 16), m.blackMetal);
+        well.rotation.x = Math.PI / 2; well.position.set(sx, 0, 1.15); grp.add(well);
+        addMesh(grp, new THREE.CylinderGeometry(0.28, 0.28, 0.6, 8), m.chrome, sx - 0.85, 0, 1.35, false, false);
+        addMesh(grp, new THREE.CylinderGeometry(0.28, 0.28, 0.6, 8), m.chrome, sx + 0.85, 0, 1.35, false, false);
+      });
+      ledMat = new THREE.MeshStandardMaterial({
+        color: isOn ? 0x22c55e : 0xef4444,
+        emissive: isOn ? 0x22c55e : 0x991b1b,
+        emissiveIntensity: 1.5,
+        roughness: 0.2
+      });
+      addMesh(grp, new THREE.BoxGeometry(1.4, 0.8, 0.4), ledMat, 0, 3.2, 1.25, false, false);
+    } else {
+      // Data / TV / Intercom (dt_cam gets glowing blue intercom screen from IMG_8888)
+      const isCam = pt.id === 'dt_cam';
+      addMesh(grp, rBox(isCam ? 15 : 10, isCam ? 11 : 9, 1.4, 0.9), m.ducoWhite, 0, 0, 0.7, false, true);
+      ledMat = new THREE.MeshStandardMaterial({
+        color: isOn ? (isCam ? 0x0ea5e9 : 0xc084fc) : 0x334155,
+        emissive: isOn ? (isCam ? 0x38bdf8 : 0xa855f7) : 0x000000,
+        emissiveIntensity: isOn ? 1.4 : 0,
+        roughness: 0.2
+      });
+      addMesh(grp, new THREE.BoxGeometry(isCam ? 8.5 : 4.2, isCam ? 5.6 : 4.2, 0.5), ledMat, 0, 0, 1.35, false, false);
+    }
+
+    // Invisible generous hit-box for effortless finger/mouse clicking in 3D & Walk modes
+    const hit = new THREE.Mesh(
+      new THREE.BoxGeometry(20, 16, 12),
+      new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.0, depthWrite: false })
     );
-    plate.position.set(pt.x, pt.h || 120, pt.y);
-    gl.mepGroup.add(plate);
+    hit.position.set(0, 0, 3);
+    hit.userData = { mepId: pt.id };
+    grp.add(hit);
+
+    gl.mepMap[pt.id] = { grp, rockers, ledMat };
+    gl.mepGroup.add(grp);
   });
 }
 
@@ -4471,7 +4533,8 @@ function applyLightingTheme() {
 
   gl.interiorLights.forEach(pl => {
     pl.color.setHex(pl.userData[lightColKey]);
-    pl.intensity = pl.userData.baseI * themeMul * activeWeight * lightDimmer;
+    const roomOn = (pl.userData.room && roomLightsOn[pl.userData.room] === false) ? 0 : 1;
+    pl.intensity = pl.userData.baseI * themeMul * activeWeight * lightDimmer * roomOn;
   });
 
   // Live Wall Paint Color Swatcher + TV Screen Toggle + Volumetric Opacity
@@ -4502,7 +4565,13 @@ function renderWebGLView(W, H) {
   if (Math.abs(gl.builtWallH - targetWallH) > 0.5) rebuildArchitecture3D(targetWallH);
 
   gl.ceilingGroup.visible = (currentMode === 'walk') && document.getElementById('chkWalkCeiling').checked;
-  if (gl.mepGroup) gl.mepGroup.visible = !!showMEPLayer;
+  if (gl.mepGroup) {
+    gl.mepGroup.visible = !!show3DSwitches && targetWallH >= 100;
+    gl.mepGroup.children.forEach(mg => {
+      const bh = (mg.userData && mg.userData.baseH) || 120;
+      mg.visible = bh <= targetWallH - 8;
+    });
+  }
   if (gl.volumetricGroup) gl.volumetricGroup.visible = !!volumetricFXEnabled && targetWallH >= 180;
 
   const showFurnGroup = currentMode === 'walk'
@@ -5264,8 +5333,9 @@ function draw2DMEPLayer(isBlueprint) {
   const panel = { x: 408, y: 422 };
   (APT.mepPoints || []).forEach(pt => {
     const col = cols[pt.type] || '#38bdf8';
-    ctx.strokeStyle = col;
-    ctx.globalAlpha = 0.34;
+    const isOn = pt.type === 'switch' ? (roomLightsOn[pt.room] !== false) : (mepStates[pt.id] !== false);
+    ctx.strokeStyle = isOn ? col : '#ef4444';
+    ctx.globalAlpha = isOn ? 0.34 : 0.16;
     ctx.lineWidth = pt.type === 'ac_spur' ? 1.8 : 1.1;
     ctx.setLineDash([6, 4]);
     ctx.beginPath();
@@ -5276,8 +5346,8 @@ function draw2DMEPLayer(isBlueprint) {
 
     ctx.globalAlpha = 1;
     ctx.setLineDash([]);
-    ctx.fillStyle = isBlueprint ? '#0b1324' : '#ffffff';
-    ctx.strokeStyle = col;
+    ctx.fillStyle = isOn ? (isBlueprint ? '#0b1324' : '#ffffff') : '#331515';
+    ctx.strokeStyle = isOn ? col : '#ef4444';
     ctx.lineWidth = 2;
 
     if (pt.type === 'switch') {
@@ -5968,6 +6038,17 @@ function raycast3DFurnOrDoor(mx, my, rect) {
   const ray = new THREE.Raycaster();
   ray.setFromCamera(ndc, gl.camera);
 
+  if (gl.mepGroup && gl.mepGroup.visible) {
+    const mHits = ray.intersectObjects(gl.mepGroup.children, true);
+    if (mHits.length > 0) {
+      let mObj = mHits[0].object;
+      while (mObj && !mObj.userData?.mepId) mObj = mObj.parent;
+      if (mObj?.userData?.mepId) {
+        const pt = (APT.mepPoints || []).find(p => p.id === mObj.userData.mepId);
+        if (pt) return { type: 'mep', mep: pt, point: mHits[0].point, ray };
+      }
+    }
+  }
   if (editMode) {
     const dHits = ray.intersectObjects(gl.doorHitGroup.children, false);
     if (dHits.length > 0 && dHits[0].object.userData.doorId) {
@@ -6231,6 +6312,10 @@ window.addEventListener('mouseup', e => {
     if (mx >= 0 && mx <= rect.width && my >= 0 && my <= rect.height) {
       if (currentMode === 'blueprint' || currentMode === 'colored') {
         const wx = (mx - pan2D.x) / pan2D.scale, wy = (my - pan2D.y) / pan2D.scale;
+        if (showMEPLayer) {
+          const hitMep = (APT.mepPoints || []).find(p => Math.hypot(wx - p.x, wy - p.y) <= 15);
+          if (hitMep) { toggleMEPPoint(hitMep.id); return; }
+        }
         const hd = hitTest2DDoor(wx, wy);
         if (hd) { selectedDoor = hd; selectedItem = null; selectedWall = null; }
         else {
@@ -6245,6 +6330,10 @@ window.addEventListener('mouseup', e => {
         updateEditorUI(); showInspector(selectedDoor || selectedItem || selectedWall); redraw();
       } else if (gl && (currentMode === '3d' || currentMode === 'walk')) {
         const rc = raycast3DFurnOrDoor(mx, my, rect);
+        if (rc && rc.type === 'mep') {
+          toggleMEPPoint(rc.mep.id);
+          return;
+        }
         if (READ_ONLY_MODE) {
           showInspector((rc && rc.type === 'furn') ? rc.item : null);
           redraw();
@@ -6679,9 +6768,66 @@ window.setWallPaintColor = function(hex, label, btnEl) {
 window.toggleMEPLayer = function(force) {
   showMEPLayer = typeof force === 'boolean' ? force : !showMEPLayer;
   const c1 = document.getElementById('chkMEP');
-  const c2 = document.getElementById('chkMEP3D');
   if (c1) c1.checked = showMEPLayer;
-  if (c2) c2.checked = showMEPLayer;
+  redraw();
+};
+
+window.toggle3DSwitches = function(force) {
+  show3DSwitches = typeof force === 'boolean' ? force : !show3DSwitches;
+  const c2 = document.getElementById('chkMEP3D');
+  if (c2) c2.checked = show3DSwitches;
+  redraw();
+};
+
+window.toggleMEPPoint = function(mepId) {
+  const pt = (APT.mepPoints || []).find(p => p.id === mepId);
+  if (!pt) return;
+  let newState = true;
+  if (pt.type === 'switch') {
+    const next = !(roomLightsOn[pt.room] !== false);
+    roomLightsOn[pt.room] = next;
+    if (pt.room === 'entry') roomLightsOn.corridor = next;
+    newState = next;
+    if (typeof showToast === 'function') showToast(`${next ? '💡 تشغيل' : '🌑 إطفاء'}: ${pt.label}`);
+  } else if (pt.id === 'sk_tv' || pt.id === 'dt_tv') {
+    toggleTVScreen();
+    newState = tvScreenOn;
+    mepStates[pt.id] = tvScreenOn;
+    if (typeof showToast === 'function') showToast(`${tvScreenOn ? '📺 تشغيل' : '⬛ إيقاف'} التلفزيون (${pt.label})`);
+  } else {
+    mepStates[pt.id] = !(mepStates[pt.id] !== false);
+    newState = mepStates[pt.id];
+    if (typeof showToast === 'function') showToast(`${newState ? '🔌 توصيل' : '⚡ فصل'}: ${pt.label} (H=${pt.h} سم)`);
+  }
+
+  // Animate 3D Rocker Tilt & Indicator LEDs live
+  if (gl && gl.mepMap && gl.mepMap[pt.id]) {
+    const mObj = gl.mepMap[pt.id];
+    if (mObj.rockers) {
+      mObj.rockers.forEach(rk => { rk.rotation.x = newState ? -0.15 : 0.15; });
+    }
+    if (mObj.ledMat) {
+      if (pt.type === 'switch') {
+        mObj.ledMat.color.setHex(newState ? 0x38bdf8 : 0x334155);
+        mObj.ledMat.emissive.setHex(newState ? 0x38bdf8 : 0x000000);
+        mObj.ledMat.emissiveIntensity = newState ? 1.8 : 0;
+      } else if (pt.type === 'socket') {
+        mObj.ledMat.color.setHex(newState ? 0x22c55e : 0xef4444);
+        mObj.ledMat.emissive.setHex(newState ? 0x22c55e : 0x991b1b);
+      } else {
+        const isCam = pt.id === 'dt_cam';
+        mObj.ledMat.color.setHex(newState ? (isCam ? 0x0ea5e9 : 0xc084fc) : 0x334155);
+        mObj.ledMat.emissive.setHex(newState ? (isCam ? 0x38bdf8 : 0xa855f7) : 0x000000);
+        mObj.ledMat.emissiveIntensity = newState ? 1.4 : 0;
+      }
+    }
+  }
+  showInspector({
+    id: pt.id, w: 14, d: 10, rotDeg: 0, cat: 'util',
+    icon: pt.type === 'switch' ? '💡' : (pt.type === 'data' ? '📡' : '🔌'),
+    label: pt.label + (newState ? ' (شغال ✅)' : ' (مفصول ⭕)'),
+    spec: `ارتفاع التركيب عن الأرض: H=${pt.h} سم • اضغط على المفتاح أو الفيشة في 2D أو 3D للتشغيل والإطفاء الفوري.`
+  });
   redraw();
 };
 
