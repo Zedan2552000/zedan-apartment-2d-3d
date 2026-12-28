@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" href="data:," />
-  <title>جولة شقة م. زيدان للموبايل 📱 — NOVA ARCH 9.0</title>
+  <title>جولة الموبايل 3D — شقة م. زيدان (12.50 × 8.05 م)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&family=Outfit:wght@500;700;800&display=swap" rel="stylesheet">
@@ -778,6 +778,46 @@
       box-shadow: 0 0 0 2px #0f172a, 0 0 0 4px #38bdf8;
       transform: scale(1.12);
     }
+    .scene-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      margin-bottom: 7px;
+    }
+    .scene-btn {
+      padding: 5px 4px;
+      border-radius: 8px;
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      background: rgba(15, 23, 42, 0.88);
+      color: #cbd5e1;
+      font-family: inherit;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      text-align: center;
+    }
+    .scene-btn:hover, .scene-btn.active {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.28), rgba(245, 158, 11, 0.22));
+      border-color: #38bdf8;
+      color: #ffffff;
+    }
+    .snapshot-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+      padding: 4px 7px;
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 7px;
+      font-size: 10.5px;
+    }
+    .dock-chip.chip-decor {
+      border-color: rgba(244, 114, 182, 0.45);
+      background: linear-gradient(135deg, rgba(236, 72, 153, 0.18), rgba(168, 85, 247, 0.18));
+      color: #fbcfe8;
+    }
     .bom-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -1066,7 +1106,8 @@
       <button class="btn btn-icon" id="cinemaModeBtn" onclick="toggleCinemaMode()" title="وضع السينما — إخفاء القوائم (Esc)">👁️</button>
       <button class="btn btn-icon" id="fullscreenBtn" onclick="toggleFullscreenMode()" title="ملء الشاشة">⛶</button>
       <button class="btn btn-gold" onclick="exportPNG()">📸 PNG</button>
-      <a class="btn btn-mobile-link" id="versionSwitchBtn" href="./index.html?desktop=1" title="التبديل بين نسخة التلفون والنسخة العادية">🖥️ النسخة العادية</a>
+      <button class="btn btn-gold" id="printPackBtn" onclick="openPrintableEngineeringPack()" title="توليد كراسة هندسية كاملة للطباعة أو الحفظ PDF">🖨️ كراسة PDF</button>
+      <a class="btn btn-mobile-link" id="versionSwitchBtn" href="./index.html?desktop=1" title="التبديل بين نسخة التلفون والنسخة العادية">📱 نسخة التلفون</a>
     </div>
   </header>
 
@@ -1085,6 +1126,12 @@
         <div class="dock-sep"></div>
         <button class="dock-chip" onclick="addNewWall()" title="إضافة حائط جديد">🧱 + حائط</button>
         <button class="dock-chip" onclick="addNewDoor()" title="إضافة باب جديد">🚪 + باب</button>
+        <div class="dock-sep"></div>
+        <button class="dock-chip chip-decor" onclick="addNewDecor('rug')" title="إضافة سجادة مودرن قابلة للتحريك">🧶 + سجادة</button>
+        <button class="dock-chip chip-decor" onclick="addNewDecor('floor_lamp')" title="إضافة أباجورة ستاند مضيئة">🛋️ + أباجورة</button>
+        <button class="dock-chip chip-decor" onclick="addNewDecor('plant')" title="إضافة زرع داخلي">🪴 + زرع</button>
+        <button class="dock-chip chip-decor" onclick="addNewDecor('art')" title="إضافة تابلوه حائط">🖼️ + تابلوه</button>
+        <button class="dock-chip chip-decor" onclick="addNewDecor('mirror')" title="إضافة مراية دائرية">🪞 + مراية</button>
         <div class="dock-sep"></div>
         <button class="dock-chip" onclick="rotateSelectedFurn()" title="تدوير العنصر المحدد 90° (R)">↻ تدوير 90°</button>
         <button class="dock-chip" onclick="duplicateSelectedItem()" title="نسخ العنصر المحدد">📋 نسخ</button>
@@ -1166,12 +1213,19 @@
           <button class="preset-btn led-btn" onclick="addNewLedStrip()">➖ + ليد سقف</button>
           <button class="preset-btn spk-btn" onclick="addNewCeilingSpeaker()">🔊 + سماعة سقف</button>
         </div>
-        <div style="display:flex; gap:4px; flex-wrap:wrap; margin-bottom:8px;">
+        <div style="display:flex; gap:4px; flex-wrap:wrap; margin-bottom:5px;">
           <button class="preset-btn" style="flex:1; font-size:10.5px;" onclick="addNewLamp('spot')">💡 + سبوت</button>
           <button class="preset-btn" style="flex:1; font-size:10.5px;" onclick="addNewLamp('chandelier')">✨ + نجفة</button>
           <button class="preset-btn" style="flex:1; font-size:10.5px;" onclick="addNewWall()">🧱 + حائط</button>
           <button class="preset-btn" style="flex:1; font-size:10.5px;" onclick="addNewDoor()">🚪 + باب</button>
           <button class="preset-btn" style="flex:1; font-size:10.5px; color:#fca5a5;" onclick="deleteSelectedAny()">🗑️ حذف</button>
+        </div>
+        <div style="display:flex; gap:4px; flex-wrap:wrap; margin-bottom:8px;">
+          <button class="preset-btn" style="flex:1; font-size:10px;" onclick="addNewDecor('rug')">🧶 + سجادة</button>
+          <button class="preset-btn" style="flex:1; font-size:10px;" onclick="addNewDecor('floor_lamp')">🛋️ + أباجورة</button>
+          <button class="preset-btn" style="flex:1; font-size:10px;" onclick="addNewDecor('plant')">🪴 + زرع</button>
+          <button class="preset-btn" style="flex:1; font-size:10px;" onclick="addNewDecor('art')">🖼️ + تابلوه</button>
+          <button class="preset-btn" style="flex:1; font-size:10px;" onclick="addNewDecor('mirror')">🪞 + مراية</button>
         </div>
         <div id="editorEmptyMsg" style="font-size:11px; color:#94a3b8; line-height:1.55;">
           اضغط على <strong>➖ + ليد سقف</strong> أو <strong>🔊 + سماعة سقف</strong> لإضافتها فوراً، أو اضغط على أي <strong>قطعة عفش، ليد، سماعة، باب، أو حائط</strong> لسحبه بالماوس وتعديل مقاساته.
@@ -1398,6 +1452,14 @@
       <!-- Smart Lighting, Finishing Realism & Cinematic FX Card (3D / Walk — Active in Read-Only too) -->
       <div class="card controls-only" id="finishingCard" style="display:none;">
         <h3><span>✨ التشطيب والإضاءة والواقعية (PRO)</span></h3>
+        <div style="font-size:11px; color:#94a3b8; margin-bottom:4px;">مشاهد الإضاءة الذكية (Smart Scenes):</div>
+        <div class="scene-grid">
+          <button class="scene-btn" id="sceneMorning" onclick="applyLightScene('morning')">☀️ صباحي</button>
+          <button class="scene-btn active" id="sceneGuests" onclick="applyLightScene('guests')">🛋️ ضيوف</button>
+          <button class="scene-btn" id="sceneCinema" onclick="applyLightScene('cinema')">🎬 سينما</button>
+          <button class="scene-btn" id="sceneSleep" onclick="applyLightScene('sleep')">🌙 نوم</button>
+        </div>
+        <button class="light-toggle-btn active" id="swMasterBreaker" style="width:100%; margin-bottom:7px;" onclick="toggleMasterPower()">⚡ القاطع الرئيسي للشقة: شغال</button>
         <div style="font-size:11px; color:#94a3b8; margin-bottom:5px;">مفاتيح الإضاءة المنفصلة:</div>
         <div class="light-switch-grid">
           <button class="light-toggle-btn active" id="swChandelier" onclick="toggleLightSwitch('chandelier')">✨ النجفة</button>
@@ -1414,6 +1476,10 @@
           <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:5px;">
             <span style="font-size:11px; color:#94a3b8;">📺 حائط التلفزيون (سامسونج 55"):</span>
             <button class="light-toggle-btn active" id="swTvScreen" style="padding:3px 9px; font-size:10.5px;" onclick="toggleTVScreen()">📺 الشاشة: شغالة</button>
+          </div>
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:5px;">
+            <span style="font-size:11px; color:#94a3b8;">📽️ بروجكتور الصالون السينمائي:</span>
+            <button class="light-toggle-btn" id="swProjector" style="padding:3px 9px; font-size:10.5px;" onclick="toggleCinemaProjector()">📽️ البروجكتور: مطفي</button>
           </div>
           <select id="tvBackdropSelect" class="studio-select" onchange="setTVBackdropStyle(this.value)">
             <option value="wood_marble" selected>🪵 بديل خشب مضلع + بديل رخام + ليد</option>
@@ -1451,6 +1517,15 @@
             <option value="preset2">ركنة 3 أجزاء + سفرة بالصالة | انترية كريمة بالصالون</option>
           </select>
         </div>
+        <div style="margin:7px 0; padding:7px; background:rgba(15,23,42,0.55); border:1px solid rgba(56,189,248,0.22); border-radius:9px;">
+          <div style="font-size:11px; color:#38bdf8; font-weight:700; margin-bottom:5px;">📸 ترتيبات محفوظة ومشاركة الرابط (Snapshots):</div>
+          <div style="display:flex; gap:4px; align-items:center;">
+            <input type="text" id="snapshotNameInput" class="studio-select" style="flex:1; padding:4px 7px; font-size:10.5px;" placeholder="اسم الترتيب (مثلاً: عزومة، يومي)...">
+            <button class="btn btn-sm btn-gold" onclick="saveLayoutSnapshot()" title="حفظ الترتيب الحالي">💾 حفظ</button>
+            <button class="btn btn-sm" onclick="copyShareableLayoutURL()" title="نسخ رابط يفتح نفس ترتيبك">🔗 رابط</button>
+          </div>
+          <div id="snapshotsList" style="margin-top:5px; display:flex; flex-direction:column; gap:4px; max-height:130px; overflow-y:auto;"></div>
+        </div>
         <ul style="font-size:10.5px; color:#cbd5e1; padding-right:15px; line-height:1.58;">
           <li><strong>المطبخ:</strong> تنظيف + مايكرويف + تربو + بيكو 14 فرد (165سم) + حوض (245سم) + 3 درج + بوتاجاز 6 شعلة + زيت + فريزر + ثلاجة + نيش.</li>
           <li><strong>الماستر (بلازا — مطابق للمصنع):</strong> سرير 160 ميكانزم + 2 كمود + دولاب 3م 6 ضلف فلاش أرو/دوكو + تسريحة (3 درج فلاش وشلال أرو بمراية عميقة) + بف + مراية نص دايرة.</li>
@@ -1463,7 +1538,10 @@
       <div class="card" id="bomCard">
         <h3>
           <span>📊 حاسبة الخامات والمقايسة (BOM)</span>
-          <button class="btn btn-sm btn-gold" onclick="exportBOMReport()">📋 تصدير CSV</button>
+          <span style="display:flex; gap:4px;">
+            <button class="btn btn-sm btn-gold" onclick="openPrintableEngineeringPack()">🖨️ كراسة PDF</button>
+            <button class="btn btn-sm" onclick="exportBOMReport()">📋 CSV</button>
+          </span>
         </h3>
         <div id="bomContent" style="font-size:11px; color:#cbd5e1;">جاري الحساب...</div>
       </div>
@@ -1799,10 +1877,53 @@ let miniMapRect = null;
 let _walkSolidCache = null;
 
 // NOVA ARCH 9.0 Finishing, Lighting, Cinematic & Interactive Showcase State
+const SNAPSHOTS_KEY = 'zedan_apt_snapshots_v10';
 const lightSwitches = { chandelier: true, cove: true, linear: true, spots: true };
 const roomLightsOn = { reception: true, kitchen: true, bath: true, entry: true, corridor: true, salon: true, kids: true, master: true };
 const mepStates = {};
+let doorOpenMap = {};
+let doorTargetMap = {};
+let _doorAnimRafId = null;
+let _sfxCtx = null;
+let masterPowerOn = true;
+let cinemaProjectorOn = false;
 let show3DSwitches = true;
+
+function playClickSfx(kind = 'switch') {
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!_sfxCtx) _sfxCtx = new AC();
+    if (_sfxCtx.state === 'suspended') _sfxCtx.resume().catch(() => {});
+    const now = _sfxCtx.currentTime;
+    const osc = _sfxCtx.createOscillator();
+    const gain = _sfxCtx.createGain();
+    osc.connect(gain);
+    gain.connect(_sfxCtx.destination);
+    if (kind === 'door') {
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(220, now);
+      osc.frequency.exponentialRampToValueAtTime(85, now + 0.09);
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.10);
+      osc.start(now); osc.stop(now + 0.105);
+    } else if (kind === 'breaker') {
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(320, now);
+      osc.frequency.exponentialRampToValueAtTime(95, now + 0.07);
+      gain.gain.setValueAtTime(0.09, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
+      osc.start(now); osc.stop(now + 0.08);
+    } else {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(1400, now);
+      osc.frequency.exponentialRampToValueAtTime(580, now + 0.028);
+      gain.gain.setValueAtTime(0.06, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.032);
+      osc.start(now); osc.stop(now + 0.035);
+    }
+  } catch {}
+}
 let lightDimmer = 1.0;
 let tvScreenOn = true;
 let tvBackdropStyle = 'wood_marble';
@@ -3192,14 +3313,100 @@ function initWebGL() {
     const ceilingGroup = new THREE.Group();
     const furnGroup = new THREE.Group();
     const doorHitGroup = new THREE.Group();
+function buildCinemaProjectorGroup(m) {
+  const grp = new THREE.Group();
+  grp.visible = false;
+
+  // Procedural 16:9 Cinema Projection Texture (NOVA CINEMA 4K HDR)
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 288;
+  const x = c.getContext('2d');
+  const bg = x.createLinearGradient(0, 0, 512, 288);
+  bg.addColorStop(0, '#090d1f'); bg.addColorStop(0.5, '#1e1b4b'); bg.addColorStop(1, '#020617');
+  x.fillStyle = bg; x.fillRect(0, 0, 512, 288);
+  // Cinematic spotlight glow + horizon art
+  const rg = x.createRadialGradient(256, 118, 12, 256, 118, 195);
+  rg.addColorStop(0, 'rgba(56, 189, 248, 0.45)');
+  rg.addColorStop(0.5, 'rgba(245, 158, 11, 0.22)');
+  rg.addColorStop(1, 'rgba(2, 6, 23, 0)');
+  x.fillStyle = rg; x.fillRect(0, 0, 512, 288);
+  x.strokeStyle = 'rgba(251, 191, 36, 0.72)'; x.lineWidth = 4;
+  x.strokeRect(10, 10, 492, 268);
+  x.fillStyle = '#e50914';
+  x.fillRect(30, 24, 96, 26);
+  x.fillStyle = '#ffffff'; x.font = 'bold 14px sans-serif'; x.textAlign = 'center';
+  x.fillText('NOVA CINEMA', 78, 42);
+  x.fillStyle = '#fde68a'; x.font = 'bold 28px Cairo, sans-serif';
+  x.fillText('🎬 سينما شقة م. زيدان', 256, 132);
+  x.fillStyle = '#bae6fd'; x.font = '15px sans-serif';
+  x.fillText('4K HDR • DOLBY ATMOS • HOME THEATER', 256, 166);
+  x.fillStyle = 'rgba(255,255,255,0.22)'; x.fillRect(46, 236, 420, 8);
+  x.fillStyle = '#ef4444'; x.fillRect(46, 236, 260, 8);
+  x.fillStyle = '#ffffff'; x.beginPath(); x.arc(306, 240, 7, 0, Math.PI * 2); x.fill();
+
+  const tex = new THREE.CanvasTexture(c);
+  if (THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
+  else if (THREE.sRGBEncoding) tex.encoding = THREE.sRGBEncoding;
+
+  // Projected 180x101cm Screen cleanly flush inside Salon East Wall (x=420.5 - 3 = 417.5, facing -X)
+  const scrMat = new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide });
+  const scrMesh = new THREE.Mesh(new THREE.PlaneGeometry(180, 101), scrMat);
+  scrMesh.position.set(417.5, 152, 920);
+  scrMesh.rotation.y = -Math.PI / 2;
+  grp.add(scrMesh);
+
+  // Subtle projected light halo border on wall
+  const frameBorder = new THREE.Mesh(
+    new THREE.PlaneGeometry(186, 107),
+    new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })
+  );
+  frameBorder.position.set(418.2, 152, 920);
+  frameBorder.rotation.y = -Math.PI / 2;
+  grp.add(frameBorder);
+
+  // Ceiling-mounted 4K Mini Laser Projector Pod in Salon West (x=95, y=248, z=920)
+  const pod = new THREE.Group();
+  pod.position.set(95, 248, 920);
+  addMesh(pod, new THREE.CylinderGeometry(1.4, 1.4, 22, 10), m.blackMetal, 0, 11, 0, false, false);
+  addMesh(pod, rBox(22, 9, 18, 2), m.blackMetal, 0, 0, 0, true, true);
+  const lens = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.2, 3, 18), new THREE.MeshBasicMaterial({ color: 0x7dd3fc }));
+  lens.rotation.z = Math.PI / 2; lens.position.set(11.5, -0.5, 0);
+  pod.add(lens);
+  grp.add(pod);
+
+  // Translucent volumetric projector light beam connecting lens (106, 247, 920) -> screen (417.5, 152, 920)
+  const pStart = new THREE.Vector3(106, 247, 920);
+  const pEnd = new THREE.Vector3(417.5, 152, 920);
+  const dir = new THREE.Vector3().subVectors(pEnd, pStart);
+  const len = dir.length();
+  const coneGeo = new THREE.ConeGeometry(84, len, 28, 1, true);
+  const coneMat = new THREE.MeshBasicMaterial({
+    color: 0x7dd3fc, transparent: true, opacity: 0.09,
+    blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
+  });
+  const cone = new THREE.Mesh(coneGeo, coneMat);
+  cone.position.copy(pStart).addScaledVector(dir, 0.5);
+  cone.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), dir.clone().normalize());
+  grp.add(cone);
+
+  // Soft cinema bounce PointLight inside Salon
+  const cLight = new THREE.PointLight(0x93c5fd, 16000, 380, 1.85);
+  cLight.position.set(365, 156, 920);
+  grp.add(cLight);
+
+  return grp;
+}
+
     const mepGroup = new THREE.Group();
     const volumetricGroup = new THREE.Group();
+    const projectorGroup = buildCinemaProjectorGroup(mats);
     scene.add(archGroup);
     scene.add(ceilingGroup);
     scene.add(furnGroup);
     scene.add(doorHitGroup);
     scene.add(mepGroup);
     scene.add(volumetricGroup);
+    scene.add(projectorGroup);
 
     // Selection Outline Helper in 3D
     const selOutline = new THREE.Mesh(
@@ -3230,7 +3437,7 @@ function initWebGL() {
 
     gl = {
       renderer, scene, camera, sunLight, hemiLight, ambientLight,
-      archGroup, ceilingGroup, furnGroup, doorHitGroup, mepGroup, volumetricGroup, selOutline,
+      archGroup, ceilingGroup, furnGroup, doorHitGroup, mepGroup, volumetricGroup, projectorGroup, selOutline,
       doorPivots: [], curtainMeshes: [], dustPoints: null, beamMats: [],
       tvScreenMesh: null, tvAmbiMesh: null, furnMap: {}, mepMap: {}, interiorLights, mats, builtWallH: -1
     };
@@ -3737,13 +3944,45 @@ function rebuildArchitecture3D(wallH) {
   updateSelectionBox3D();
 }
 
+function stepDoorAnimations() {
+  _doorAnimRafId = null;
+  let moving = false;
+  APT.doors.forEach(d => {
+    if (!(d.id in doorTargetMap)) doorTargetMap[d.id] = doorOpenRatio;
+    if (!(d.id in doorOpenMap)) doorOpenMap[d.id] = doorOpenRatio;
+    const diff = doorTargetMap[d.id] - doorOpenMap[d.id];
+    if (Math.abs(diff) > 0.008) {
+      doorOpenMap[d.id] += diff * 0.18;
+      moving = true;
+    } else {
+      doorOpenMap[d.id] = doorTargetMap[d.id];
+    }
+  });
+  applyDoorRotations();
+  if (typeof redraw === 'function') redraw();
+  if (moving) _doorAnimRafId = requestAnimationFrame(stepDoorAnimations);
+}
+
+window.toggleDoorOpen = function(doorId) {
+  const d = APT.doors.find(x => x.id === doorId);
+  if (!d) return;
+  const cur = (doorId in doorTargetMap) ? doorTargetMap[doorId] : doorOpenRatio;
+  const next = cur >= 0.35 ? 0.0 : 0.88;
+  if (!(doorId in doorOpenMap)) doorOpenMap[doorId] = cur;
+  doorTargetMap[doorId] = next;
+  playClickSfx('door');
+  if (typeof showToast === 'function') showToast(`${next > 0.1 ? '🚪 فتح' : '🚪 إغلاق'}: ${d.name}`);
+  if (!_doorAnimRafId) _doorAnimRafId = requestAnimationFrame(stepDoorAnimations);
+};
+
 function applyDoorRotations() {
   if (!gl) return;
   gl.doorPivots.forEach(p => {
     const d = APT.doors.find(x => x.id === p.userData.doorId);
     if (!d) return;
     const sg = getDoorSwingGeometry(d);
-    const curAng = sg.closedAngle + sg.diff * doorOpenRatio;
+    const ratio = (d.id in doorOpenMap) ? doorOpenMap[d.id] : doorOpenRatio;
+    const curAng = sg.closedAngle + sg.diff * ratio;
     p.rotation.y = -curAng;
   });
 }
@@ -4359,6 +4598,20 @@ function buildFurnitureGroup3D(it) {
     tweeter.scale.set(1, 0.45, 1); tweeter.position.set(0, 0.7, 0); grp.add(tweeter);
     const ledRing = new THREE.Mesh(new THREE.TorusGeometry(rad * 0.86, 0.45, 8, 28), m.ledLinear);
     ledRing.rotation.x = Math.PI / 2; ledRing.position.set(0, 0.8, 0); grp.add(ledRing);
+  } else if (it.kind === 'decor_rug') {
+    addMesh(grp, rBox(bw, 1.4, bd, 1.2), m.beigeCarpet, 0, 0.7, 0);
+    addMesh(grp, rBox(Math.max(20, bw - 22), 1.6, Math.max(20, bd - 22), 1), m.alba5 || m.ducoCream, 0, 0.85, 0, false, true);
+  } else if (it.kind === 'decor_floor_lamp') {
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(13, 14.5, 3, 24), m.gold);
+    base.position.set(0, 1.5, 0); base.castShadow = true; grp.add(base);
+    addMesh(grp, new THREE.CylinderGeometry(1.4, 1.7, Math.max(80, it.h - 32), 14), m.gold, 0, Math.max(40, (it.h - 32) / 2), 0);
+    const shade = new THREE.Mesh(new THREE.CylinderGeometry(13, 17, 28, 24), m.ledWarm);
+    shade.position.set(0, Math.max(70, it.h - 16), 0); grp.add(shade);
+  } else if (it.kind === 'decor_art') {
+    addMesh(grp, rBox(bw, it.h, Math.max(2.5, bd), 1), m.gold, 0, it.h / 2, 0);
+    addMesh(grp, new THREE.BoxGeometry(bw - 7, it.h - 7, 1.4), m.carrara, 0, it.h / 2, bd * 0.25);
+    addMesh(grp, new THREE.BoxGeometry((bw - 16) * 0.48, (it.h - 18) * 0.52, 1.8), m.velvetBlue || m.graphite, -bw * 0.14, it.h * 0.55, bd * 0.34, false, false);
+    addMesh(grp, new THREE.BoxGeometry((bw - 16) * 0.38, (it.h - 18) * 0.36, 1.8), m.gold, bw * 0.16, it.h * 0.42, bd * 0.35, false, false);
   } else if (it.kind === 'decor_plant') {
     addMesh(grp, new THREE.CylinderGeometry(11, 8, 22, 16), m.ducoWhite, 0, 11, 0);
     addMesh(grp, new THREE.CylinderGeometry(1.2, 1.8, 68, 10), m.walnut, 0, 48, 0);
@@ -4510,19 +4763,21 @@ function applyLightingTheme() {
     gl.ambientLight.intensity = isWalk ? 0.20 : 0.26;
   }
 
-  gl.mats.ledWarm.emissiveIntensity = baseCove * lightDimmer;
+  const pwr = masterPowerOn ? 1 : 0;
+
+  gl.mats.ledWarm.emissiveIntensity = baseCove * lightDimmer * pwr;
   if (gl.mats.ledCove) {
-    gl.mats.ledCove.emissiveIntensity = lightSwitches.cove ? baseCove * lightDimmer : 0;
-    gl.mats.ledCove.color.setHex(lightSwitches.cove ? 0xffe4a8 : 0x64748b);
+    gl.mats.ledCove.emissiveIntensity = (masterPowerOn && lightSwitches.cove) ? baseCove * lightDimmer : 0;
+    gl.mats.ledCove.color.setHex((masterPowerOn && lightSwitches.cove) ? 0xffe4a8 : 0x64748b);
   }
-  gl.mats.ledLinear.emissiveIntensity = lightSwitches.linear ? baseLinear * lightDimmer : 0;
-  gl.mats.ledLinear.color.setHex(lightSwitches.linear ? 0xffffff : 0x64748b);
-  gl.mats.ledPanel.emissiveIntensity = lightSwitches.spots ? baseSpots * lightDimmer : 0;
-  gl.mats.ledPanel.color.setHex(lightSwitches.spots ? 0xffffff : 0x64748b);
+  gl.mats.ledLinear.emissiveIntensity = (masterPowerOn && lightSwitches.linear) ? baseLinear * lightDimmer : 0;
+  gl.mats.ledLinear.color.setHex((masterPowerOn && lightSwitches.linear) ? 0xffffff : 0x64748b);
+  gl.mats.ledPanel.emissiveIntensity = (masterPowerOn && lightSwitches.spots) ? baseSpots * lightDimmer : 0;
+  gl.mats.ledPanel.color.setHex((masterPowerOn && lightSwitches.spots) ? 0xffffff : 0x64748b);
   if (gl.mats.crystalLed) {
     gl.mats.crystalLed.emissive.setHex(chCol);
-    gl.mats.crystalLed.emissiveIntensity = lightSwitches.chandelier ? baseCh * lightDimmer : 0;
-    gl.mats.crystalLed.color.setHex(lightSwitches.chandelier ? 0xffffff : 0x94a3b8);
+    gl.mats.crystalLed.emissiveIntensity = (masterPowerOn && lightSwitches.chandelier) ? baseCh * lightDimmer : 0;
+    gl.mats.crystalLed.color.setHex((masterPowerOn && lightSwitches.chandelier) ? 0xffffff : 0x94a3b8);
   }
 
   const activeWeight =
@@ -4534,14 +4789,15 @@ function applyLightingTheme() {
   gl.interiorLights.forEach(pl => {
     pl.color.setHex(pl.userData[lightColKey]);
     const roomOn = (pl.userData.room && roomLightsOn[pl.userData.room] === false) ? 0 : 1;
-    pl.intensity = pl.userData.baseI * themeMul * activeWeight * lightDimmer * roomOn;
+    pl.intensity = pl.userData.baseI * themeMul * activeWeight * lightDimmer * roomOn * pwr;
   });
 
-  // Live Wall Paint Color Swatcher + TV Screen Toggle + Volumetric Opacity
+  // Live Wall Paint Color Swatcher + TV Screen Toggle + Cinema Projector + Volumetric Opacity
   if (gl.mats.creamWall) gl.mats.creamWall.color.set(wallPaintHex);
   if (gl.mats.moldingMat) gl.mats.moldingMat.color.set(wallPaintHex);
-  if (gl.tvScreenMesh) gl.tvScreenMesh.material = tvScreenOn ? gl.mats.tvScreenOn : gl.mats.tvScreenOff;
-  if (gl.tvAmbiMesh) gl.tvAmbiMesh.visible = !!tvScreenOn;
+  if (gl.tvScreenMesh) gl.tvScreenMesh.material = (tvScreenOn && masterPowerOn) ? gl.mats.tvScreenOn : gl.mats.tvScreenOff;
+  if (gl.tvAmbiMesh) gl.tvAmbiMesh.visible = !!(tvScreenOn && masterPowerOn);
+  if (gl.projectorGroup) gl.projectorGroup.visible = !!(cinemaProjectorOn && masterPowerOn);
   if (gl.beamMats) {
     const bOp = t === 'night' ? 0.05 : (t === 'daylight' ? 0.18 : 0.13);
     gl.beamMats.forEach(bm => { bm.opacity = bOp; });
@@ -4721,6 +4977,10 @@ function getSoftFurnColor(it) {
   if (it.kind === 'ceiling_speaker') return '#a78bfa';
   if (it.kind === 'lamp_chandelier') return '#f8fafc';
   if (it.kind === 'lamp_spot') return '#fde68a';
+  if (it.kind === 'decor_rug') return '#e5dccb';
+  if (it.kind === 'decor_floor_lamp') return '#fde047';
+  if (it.kind === 'decor_art') return '#38bdf8';
+  if (it.kind === 'decor_plant') return '#22c55e';
   if (it.mat === 'ted5') return '#963c20';
   if (it.mat === 'ted3') return '#ebe4d7';
   if (it.mat === 'alba5' || it.mat === 'new_rock1') return '#ede7dc';
@@ -4911,7 +5171,8 @@ function renderSoftware3DFallback(W, H) {
   const doorH = Math.min(targetWallH, 214);
   APT.doors.forEach(d => {
     const sg = getDoorSwingGeometry(d);
-    const curAng = sg.closedAngle + sg.diff * doorOpenRatio;
+    const ratio = (d.id in doorOpenMap) ? doorOpenMap[d.id] : doorOpenRatio;
+    const curAng = sg.closedAngle + sg.diff * ratio;
     const len = Math.max(10, d.w - 6);
     const tx = sg.hingeX + Math.cos(curAng) * len;
     const tz = sg.hingeY + Math.sin(curAng) * len;
@@ -5538,6 +5799,17 @@ function draw2DFurnitureCAD(isBlueprint, showFurn = true, showUtils = true) {
 
     if (it.kind === 'pouf' || it.kind === 'decor_plant') {
       ctx.beginPath(); ctx.ellipse(bw / 2, bd / 2, bw / 2, bd / 2, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    } else if (it.kind === 'decor_floor_lamp') {
+      ctx.beginPath(); ctx.arc(bw / 2, bd / 2, Math.min(bw, bd) / 2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fef08a';
+      ctx.beginPath(); ctx.arc(bw / 2, bd / 2, Math.min(bw, bd) * 0.28, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    } else if (it.kind === 'decor_rug') {
+      roundRect(ctx, 0, 0, bw, bd, 4, true, true);
+      ctx.strokeRect(8, 8, Math.max(4, bw - 16), Math.max(4, bd - 16));
+    } else if (it.kind === 'decor_art') {
+      roundRect(ctx, 0, 0, bw, bd, 2, true, true);
+      ctx.fillStyle = '#fbbf24';
+      ctx.fillRect(3, 2, Math.max(4, bw - 6), Math.max(2, bd - 4));
     } else if (it.kind === 'wall_mirror_round') {
       roundRect(ctx, 0, 0, bw, bd, 3, true, true);
       ctx.fillStyle = isBlueprint ? '#38bdf8' : '#e0f2fe';
@@ -5786,6 +6058,7 @@ function redraw() {
   const isGL = (currentMode === '3d' || currentMode === 'walk');
   if (isGL) {
     renderWebGLView(W, H);
+    if (currentMode === 'walk' && typeof updateWalkRoomBadge === 'function') updateWalkRoomBadge();
   } else {
     glCanvas.style.display = 'none';
     ctx.clearRect(0, 0, W, H);
@@ -5903,8 +6176,10 @@ window.setMode = function(mode) {
 
 function syncDoorOpen(val) {
   doorOpenRatio = parseFloat(val);
+  APT.doors.forEach(d => { doorOpenMap[d.id] = doorOpenRatio; doorTargetMap[d.id] = doorOpenRatio; });
   document.getElementById('doorState3D').value = String(val);
   document.getElementById('doorStateWalk').value = String(val);
+  playClickSfx('door');
   applyDoorRotations();
   redraw();
 }
@@ -6046,6 +6321,17 @@ function raycast3DFurnOrDoor(mx, my, rect) {
       if (mObj?.userData?.mepId) {
         const pt = (APT.mepPoints || []).find(p => p.id === mObj.userData.mepId);
         if (pt) return { type: 'mep', mep: pt, point: mHits[0].point, ray };
+      }
+    }
+  }
+  if (!editMode || currentMode === 'walk') {
+    const pHits = ray.intersectObjects(gl.doorPivots, true);
+    if (pHits.length > 0) {
+      let dObj = pHits[0].object;
+      while (dObj && !dObj.userData?.doorId) dObj = dObj.parent;
+      if (dObj?.userData?.doorId) {
+        const door = APT.doors.find(x => x.id === dObj.userData.doorId);
+        if (door) return { type: 'door_leaf', door, ray };
       }
     }
   }
@@ -6317,11 +6603,15 @@ window.addEventListener('mouseup', e => {
           if (hitMep) { toggleMEPPoint(hitMep.id); return; }
         }
         const hd = hitTest2DDoor(wx, wy);
-        if (hd) { selectedDoor = hd; selectedItem = null; selectedWall = null; }
-        else {
+        if (hd) {
+          if (!editMode || READ_ONLY_MODE) { toggleDoorOpen(hd.id); return; }
+          selectedDoor = hd; selectedItem = null; selectedWall = null;
+        } else {
           const hf = hitTest2DFurn(wx, wy);
-          if (hf) { selectedItem = hf; selectedDoor = null; selectedWall = null; }
-          else {
+          if (hf) {
+            if (hf.id === 'u_elec' && (!editMode || READ_ONLY_MODE)) { toggleMasterPower(); return; }
+            selectedItem = hf; selectedDoor = null; selectedWall = null;
+          } else {
             const hw = hitTest2DWall(wx, wy);
             selectedWall = hw ? hw.wall : null;
             selectedItem = null; selectedDoor = null;
@@ -6332,6 +6622,14 @@ window.addEventListener('mouseup', e => {
         const rc = raycast3DFurnOrDoor(mx, my, rect);
         if (rc && rc.type === 'mep') {
           toggleMEPPoint(rc.mep.id);
+          return;
+        }
+        if (rc && rc.type === 'door_leaf') {
+          toggleDoorOpen(rc.door.id);
+          return;
+        }
+        if (rc && rc.type === 'furn' && rc.item.id === 'u_elec' && (!editMode || currentMode === 'walk')) {
+          toggleMasterPower();
           return;
         }
         if (READ_ONLY_MODE) {
@@ -6782,6 +7080,7 @@ window.toggle3DSwitches = function(force) {
 window.toggleMEPPoint = function(mepId) {
   const pt = (APT.mepPoints || []).find(p => p.id === mepId);
   if (!pt) return;
+  playClickSfx('switch');
   let newState = true;
   if (pt.type === 'switch') {
     const next = !(roomLightsOn[pt.room] !== false);
@@ -7183,6 +7482,291 @@ function updateBOMCalculator() {
     </table>`;
 }
 
+window.toggleMasterPower = function(forceState) {
+  masterPowerOn = typeof forceState === 'boolean' ? forceState : !masterPowerOn;
+  playClickSfx('breaker');
+  const brBtn = document.getElementById('swMasterBreaker');
+  if (brBtn) {
+    brBtn.classList.toggle('active', masterPowerOn);
+    brBtn.textContent = masterPowerOn ? '⚡ القاطع الرئيسي للشقة: شغال' : '⭕ القاطع الرئيسي: مفصول (طوارئ)';
+  }
+  const prjBtn = document.getElementById('swProjector');
+  if (prjBtn) prjBtn.classList.toggle('active', cinemaProjectorOn && masterPowerOn);
+  if (gl && gl.mepMap) {
+    (APT.mepPoints || []).forEach(pt => {
+      const mObj = gl.mepMap[pt.id];
+      if (!mObj || !mObj.ledMat) return;
+      const isOn = masterPowerOn && (pt.type === 'switch' ? (roomLightsOn[pt.room] !== false) : (mepStates[pt.id] !== false));
+      if (pt.type === 'switch') {
+        mObj.ledMat.color.setHex(isOn ? 0x38bdf8 : 0x334155);
+        mObj.ledMat.emissive.setHex(isOn ? 0x38bdf8 : 0x000000);
+        mObj.ledMat.emissiveIntensity = isOn ? 1.8 : 0;
+      } else if (pt.type === 'socket') {
+        mObj.ledMat.color.setHex(isOn ? 0x22c55e : 0xef4444);
+        mObj.ledMat.emissive.setHex(isOn ? 0x22c55e : (masterPowerOn ? 0x991b1b : 0x000000));
+      } else {
+        mObj.ledMat.color.setHex(isOn ? 0x0ea5e9 : 0x334155);
+        mObj.ledMat.emissive.setHex(isOn ? 0x38bdf8 : 0x000000);
+        mObj.ledMat.emissiveIntensity = isOn ? 1.4 : 0;
+      }
+    });
+  }
+  if (typeof showToast === 'function') {
+    showToast(masterPowerOn ? '⚡ تم إعادة توصيل الكهرباء الرئيسية للشقة' : '⭕ تم فصل القاطع الرئيسي عن الشقة بالكامل');
+  }
+  redraw();
+};
+
+window.toggleCinemaProjector = function(forceState) {
+  const next = typeof forceState === 'boolean' ? forceState : !cinemaProjectorOn;
+  if (next && !masterPowerOn) {
+    if (typeof showToast === 'function') showToast('⚡ وصّل القاطع الرئيسي أولاً لتشغيل البروجكتور');
+    return;
+  }
+  cinemaProjectorOn = next;
+  playClickSfx('switch');
+  roomLightsOn.salon = !cinemaProjectorOn;
+  const prjBtn = document.getElementById('swProjector');
+  if (prjBtn) {
+    prjBtn.classList.toggle('active', cinemaProjectorOn);
+    prjBtn.textContent = cinemaProjectorOn ? '📽️ البروجكتور: شغال 🎬' : '📽️ البروجكتور: مطفي';
+  }
+  if (typeof showToast === 'function') {
+    showToast(cinemaProjectorOn ? '📽️ تم تشغيل البروجكتور السينمائي بالصالون وتعتيم الإضاءة' : '📽️ تم إيقاف بروجكتور الصالون');
+  }
+  redraw();
+};
+
+window.applyLightScene = function(sceneId) {
+  playClickSfx('switch');
+  document.querySelectorAll('.scene-btn').forEach(b => b.classList.remove('active'));
+  const btnMap = { morning: 'sceneMorning', guests: 'sceneGuests', cinema: 'sceneCinema', sleep: 'sceneSleep' };
+  const sBtn = document.getElementById(btnMap[sceneId]);
+  if (sBtn) sBtn.classList.add('active');
+
+  masterPowerOn = true;
+  Object.keys(roomLightsOn).forEach(k => { roomLightsOn[k] = true; });
+
+  if (sceneId === 'morning') {
+    setLightingTheme('daylight');
+    lightSwitches.chandelier = true; lightSwitches.cove = true; lightSwitches.linear = true; lightSwitches.spots = true;
+    cinemaProjectorOn = false;
+    onLightDimmerSlider(90);
+    if (!tvScreenOn) toggleTVScreen();
+  } else if (sceneId === 'guests') {
+    setLightingTheme('warm_real');
+    lightSwitches.chandelier = true; lightSwitches.cove = true; lightSwitches.linear = true; lightSwitches.spots = true;
+    cinemaProjectorOn = false;
+    onLightDimmerSlider(115);
+    if (!tvScreenOn) toggleTVScreen();
+  } else if (sceneId === 'cinema') {
+    setLightingTheme('night');
+    lightSwitches.chandelier = false; lightSwitches.cove = true; lightSwitches.linear = false; lightSwitches.spots = false;
+    cinemaProjectorOn = true;
+    roomLightsOn.salon = false;
+    onLightDimmerSlider(45);
+    if (!tvScreenOn) toggleTVScreen();
+  } else if (sceneId === 'sleep') {
+    setLightingTheme('night');
+    lightSwitches.chandelier = false; lightSwitches.cove = true; lightSwitches.linear = false; lightSwitches.spots = false;
+    cinemaProjectorOn = false;
+    roomLightsOn.master = false; roomLightsOn.kids = false; roomLightsOn.salon = false;
+    onLightDimmerSlider(30);
+    if (tvScreenOn) toggleTVScreen();
+  }
+
+  const swIds = { chandelier: 'swChandelier', cove: 'swCove', linear: 'swLinear', spots: 'swSpots' };
+  Object.keys(swIds).forEach(k => {
+    const el = document.getElementById(swIds[k]);
+    if (el) el.classList.toggle('active', lightSwitches[k]);
+  });
+  const dimSl = document.getElementById('lightDimmerSlider');
+  if (dimSl) dimSl.value = String(Math.round(lightDimmer * 100));
+  const brBtn = document.getElementById('swMasterBreaker');
+  if (brBtn) { brBtn.classList.add('active'); brBtn.textContent = '⚡ القاطع الرئيسي للشقة: شغال'; }
+  const prjBtn = document.getElementById('swProjector');
+  if (prjBtn) {
+    prjBtn.classList.toggle('active', cinemaProjectorOn);
+    prjBtn.textContent = cinemaProjectorOn ? '📽️ البروجكتور: شغال 🎬' : '📽️ البروجكتور: مطفي';
+  }
+  if (typeof showToast === 'function') {
+    const names = { morning: '☀️ مشهد صباحي', guests: '🛋️ مشهد ضيوف فخم', cinema: '🎬 مشهد سينما وبروجكتور', sleep: '🌙 مشهد النوم الهادئ' };
+    showToast(`تم تفعيل: ${names[sceneId] || sceneId}`);
+  }
+  redraw();
+};
+
+window.addNewDecor = function(type) {
+  if (READ_ONLY_MODE) toggleEditMode();
+  if (!editMode) toggleEditMode();
+  pushUndoSnapshot();
+  const defs = {
+    rug:        { kind: 'decor_rug',         w: 200, d: 140, h: 2,   elev: 1,   label: 'سجادة مودرن',   mat: 'alba5',      icon: '🧶', color: '#e5dccb' },
+    floor_lamp: { kind: 'decor_floor_lamp',  w: 38,  d: 38,  h: 165, elev: 3,   label: 'أباجورة ستاند', mat: 'gold_glass', icon: '🛋️', color: '#fde047' },
+    plant:      { kind: 'decor_plant',       w: 42,  d: 42,  h: 125, elev: 3,   label: 'زرع داخلي',     mat: 'white_app',  icon: '🪴', color: '#22c55e' },
+    art:        { kind: 'decor_art',         w: 90,  d: 8,   h: 65,  elev: 135, label: 'تابلوه حائط',   mat: 'gold_glass', icon: '🖼️', color: '#38bdf8' },
+    mirror:     { kind: 'wall_mirror_round', w: 80,  d: 8,   h: 80,  elev: 120, label: 'مراية دائرية',  mat: 'walnut',     icon: '🪞', color: '#94a3b8' }
+  };
+  const cfg = defs[type] || defs.plant;
+  const sp = getSmartSpawnPoint(475, 165, cfg.w, cfg.d);
+  const ni = {
+    id: 'decor_' + type + '_' + Date.now().toString(36).slice(-4),
+    room: 'reception',
+    x: sp.x, y: sp.y, w: cfg.w, d: cfg.d, baseW: cfg.w, baseD: cfg.d,
+    h: cfg.h, elev: cfg.elev, rotDeg: 0, cat: 'furn',
+    kind: cfg.kind, label: cfg.label, mat: cfg.mat, icon: cfg.icon, color: cfg.color,
+    spec: `ديكور مضاف (${cfg.label}) — قابل للسحب والدوران وتغيير المقاس والحذف`
+  };
+  activeFurniture.push(ni);
+  selectedItem = ni; selectedDoor = null; selectedWall = null;
+  playClickSfx('switch');
+  if (gl) rebuildFurniture3D();
+  persistState();
+  updateEditorUI();
+  showInspector(ni);
+  updateSelectionBox3D();
+  if (typeof showToast === 'function') showToast(`${cfg.icon} تم إضافة ${cfg.label} في الصالة — اسحبها لأي مكان`);
+  redraw();
+};
+
+function getSnapshotsStore() {
+  try { return JSON.parse(localStorage.getItem(SNAPSHOTS_KEY) || '[]') || []; } catch { return []; }
+}
+
+function renderSnapshotsList() {
+  const el = document.getElementById('snapshotsList');
+  if (!el) return;
+  const list = getSnapshotsStore();
+  if (list.length === 0) {
+    el.innerHTML = '<div style="font-size:10px; color:#64748b;">لا توجد ترتيبات محفوظة بعد — احفظ ترتيبك الحالي بضغطة واحدة.</div>';
+    return;
+  }
+  el.innerHTML = list.map((s, idx) => `
+    <div class="snapshot-row">
+      <span style="color:#e2e8f0; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${String(s.name).replace(/[<>&"]/g, '')}</span>
+      <span style="display:flex; gap:3px; flex-shrink:0;">
+        <button class="btn btn-sm" style="padding:2px 7px; font-size:10px;" onclick="loadLayoutSnapshot(${idx})">تطبيق</button>
+        <button class="btn btn-sm btn-danger" style="padding:2px 6px; font-size:10px;" onclick="deleteLayoutSnapshot(${idx})">🗑️</button>
+      </span>
+    </div>
+  `).join('');
+}
+
+window.saveLayoutSnapshot = function(customName) {
+  const inp = document.getElementById('snapshotNameInput');
+  const list = getSnapshotsStore();
+  const name = (customName && String(customName).trim()) || (inp && inp.value.trim()) || ('ترتيب ' + (list.length + 1));
+  const entry = {
+    name,
+    ts: Date.now(),
+    preset: activePreset,
+    paint: wallPaintHex,
+    furniture: cloneObj(activeFurniture)
+  };
+  const existIdx = list.findIndex(x => x.name === name);
+  if (existIdx >= 0) list[existIdx] = entry;
+  else list.unshift(entry);
+  try { localStorage.setItem(SNAPSHOTS_KEY, JSON.stringify(list.slice(0, 12))); } catch {}
+  if (inp) inp.value = '';
+  renderSnapshotsList();
+  playClickSfx('switch');
+  if (typeof showToast === 'function') showToast(`💾 تم حفظ الترتيب: ${name}`);
+};
+
+window.loadLayoutSnapshot = function(idxOrName) {
+  const list = getSnapshotsStore();
+  const snap = typeof idxOrName === 'number' ? list[idxOrName] : list.find(x => x.name === idxOrName);
+  if (!snap || !Array.isArray(snap.furniture)) return;
+  if (!READ_ONLY_MODE) pushUndoSnapshot();
+  activePreset = snap.preset || activePreset;
+  const sel = document.getElementById('furnLayoutSelect');
+  if (sel) sel.value = activePreset;
+  if (snap.paint) setWallPaintColor(snap.paint, null, null);
+  activeFurniture = cloneObj(snap.furniture);
+  _walkSolidCache = null;
+  selectedItem = null;
+  if (gl) rebuildFurniture3D();
+  if (!READ_ONLY_MODE) persistState();
+  updateEditorUI();
+  updateBOMCalculator();
+  playClickSfx('switch');
+  if (typeof showToast === 'function') showToast(`✨ تم استرجاع الترتيب: ${snap.name}`);
+  redraw();
+};
+
+window.deleteLayoutSnapshot = function(idx) {
+  const list = getSnapshotsStore();
+  if (idx < 0 || idx >= list.length) return;
+  list.splice(idx, 1);
+  try { localStorage.setItem(SNAPSHOTS_KEY, JSON.stringify(list)); } catch {}
+  renderSnapshotsList();
+};
+
+window.encodeLayoutToHash = function() {
+  const compact = {
+    p: activePreset,
+    w: wallPaintHex,
+    f: activeFurniture.map(it => ({
+      i: it.id, x: Math.round(it.x), y: Math.round(it.y), w: Math.round(it.w), d: Math.round(it.d),
+      r: Math.round(it.rotDeg || 0), k: it.kind, l: it.label, rm: it.room, c: it.cat || 'furn',
+      h: it.h, e: it.elev, m: it.mat, bd: it.backDir, re: it.roundEnd
+    }))
+  };
+  const json = JSON.stringify(compact);
+  const b64 = btoa(unescape(encodeURIComponent(json)));
+  return '#apt=' + b64;
+};
+
+window.applyLayoutFromHash = function() {
+  const h = window.location.hash || '';
+  if (!h.startsWith('#apt=')) return false;
+  try {
+    const raw = h.slice(5);
+    const json = decodeURIComponent(escape(atob(raw)));
+    const data = JSON.parse(json);
+    if (!data || !Array.isArray(data.f)) return false;
+    activePreset = data.p || activePreset;
+    const sel = document.getElementById('furnLayoutSelect');
+    if (sel) sel.value = activePreset;
+    if (data.w) setWallPaintColor(data.w, null, null);
+    const defMap = new Map(getPresetDefaultFurniture(activePreset).map(x => [x.id, x]));
+    activeFurniture = data.f.map(c => {
+      const base = defMap.get(c.i) ? cloneObj(defMap.get(c.i)) : {};
+      const rot = c.r || 0;
+      const bw = rot % 180 === 90 ? c.d : c.w;
+      const bd = rot % 180 === 90 ? c.w : c.d;
+      return Object.assign(base, {
+        id: c.i, x: c.x, y: c.y, w: c.w, d: c.d, baseW: base.baseW || bw, baseD: base.baseD || bd,
+        rotDeg: rot, kind: c.k || base.kind || 'sofa_tufted', label: c.l || base.label || c.i,
+        room: c.rm || base.room || 'reception', cat: c.c || base.cat || 'furn',
+        h: c.h || base.h || 60, elev: c.e !== undefined ? c.e : (base.elev || 3),
+        mat: c.m || base.mat || 'wood_cabinet', backDir: c.bd || base.backDir, roundEnd: c.re || base.roundEnd
+      });
+    });
+    _walkSolidCache = null;
+    if (gl) rebuildFurniture3D();
+    updateBOMCalculator();
+    return true;
+  } catch { return false; }
+};
+
+window.copyShareableLayoutURL = function() {
+  const hash = encodeLayoutToHash();
+  try { history.replaceState(null, '', hash); } catch { window.location.hash = hash; }
+  const fullUrl = window.location.href;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(fullUrl).then(() => {
+      if (typeof showToast === 'function') showToast('🔗 تم نسخ رابط الترتيب الحالي للمشاركة');
+    }).catch(() => {
+      if (typeof showToast === 'function') showToast('🔗 تم تحديث الرابط في شريط العنوان — انسخه للمشاركة');
+    });
+  } else if (typeof showToast === 'function') {
+    showToast('🔗 تم تحديث الرابط في شريط العنوان — انسخه للمشاركة');
+  }
+  return fullUrl;
+};
+
+window.toggleMasterPower = window.toggleMasterPower;
 window.exportBOMReport = function() {
   const b = computeApartmentBOM();
   const rows = [
@@ -7208,6 +7792,134 @@ window.exportBOMReport = function() {
   showToast('📋 تم تصدير ملف مقايسة الخامات (CSV)');
 };
 
+window.buildEngineeringPrintHTML = function(blueprintDataUrl) {
+  const b = computeApartmentBOM();
+  const dateStr = new Date().toLocaleDateString('ar-EG', { year: 'numeric', month: 'long', day: 'numeric' });
+  const paintLbl = (document.getElementById('wallPaintName') && document.getElementById('wallPaintName').textContent) || wallPaintHex;
+  const roomsRows = APT.rooms.filter(r => !r.hideLabel).map(r => `
+    <tr>
+      <td><strong>${r.name}</strong> (${r.sub || ''})</td>
+      <td>${r.dimLabel || `${(r.w/100).toFixed(2)} × ${(r.h/100).toFixed(2)} م`}</td>
+      <td><strong>${r.area || ((r.w * r.h) / 10000).toFixed(2) + ' م²'}</strong></td>
+      <td>${r.gypsum ? 'نعم (بيت نور + ليد)' : 'سقف فلات'}</td>
+    </tr>
+  `).join('');
+  const mepTypeLbl = { switch: 'مفتاح إنارة', socket: 'بريزة كهرباء', data: 'داتا / انتركم / ترانس', ac_spur: 'تغذية 20A' };
+  const mepRows = (APT.mepPoints || []).map((pt, i) => `
+    <tr>
+      <td>${i + 1}</td>
+      <td><strong>${pt.label}</strong></td>
+      <td>${mepTypeLbl[pt.type] || pt.type}</td>
+      <td>${pt.room}</td>
+      <td>H = ${pt.h || 120} سم</td>
+      <td>(${Math.round(pt.x)}, ${Math.round(pt.y)})</td>
+    </tr>
+  `).join('');
+  return `<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>كراسة هندسية تنفيذية — شقة م. زيدان</title>
+  <style>
+    @page { size: A4; margin: 14mm; }
+    * { box-sizing: border-box; }
+    body { font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif; color: #0f172a; background: #fff; margin: 0; padding: 18px; line-height: 1.5; }
+    .hdr { display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid #0284c7; padding-bottom: 10px; margin-bottom: 14px; }
+    .hdr h1 { margin: 0; font-size: 20px; color: #0f172a; }
+    .hdr p { margin: 2px 0 0; font-size: 12px; color: #475569; }
+    .meta-pill { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 8px; padding: 6px 12px; font-size: 11px; text-align: left; }
+    h2 { font-size: 15px; color: #0369a1; border-right: 4px solid #f59e0b; padding-right: 8px; margin: 16px 0 8px; page-break-after: avoid; }
+    .bp-box { border: 1.5px solid #334155; border-radius: 8px; overflow: hidden; text-align: center; background: #080f1e; padding: 6px; }
+    .bp-box img { max-width: 100%; max-height: 390px; object-fit: contain; display: block; margin: 0 auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 11.5px; margin-bottom: 12px; }
+    th, td { border: 1px solid #cbd5e1; padding: 5px 8px; text-align: right; }
+    th { background: #e0f2fe; color: #0c4a6e; font-weight: 800; }
+    tr:nth-child(even) td { background: #f8fafc; }
+    .page-break { page-break-before: always; }
+    .no-print { margin-bottom: 12px; display: flex; gap: 8px; }
+    .pbtn { padding: 7px 14px; border-radius: 7px; border: none; background: #0284c7; color: #fff; font-weight: 700; cursor: pointer; font-family: inherit; }
+    @media print { .no-print { display: none; } body { padding: 0; } }
+  </style>
+</head>
+<body>
+  <div class="no-print">
+    <button class="pbtn" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+    <button class="pbtn" style="background:#475569;" onclick="window.close()">إغلاق</button>
+  </div>
+  <div class="hdr">
+    <div>
+      <h1>📐 الكراسة الهندسية التنفيذية — شقة م. زيدان</h1>
+      <p>الأبعاد الكلية: 12.50 × 8.05 م (100.62 م² إجمالي — 97.84 م² صافي) • دهان الحوائط: ${paintLbl} (${wallPaintHex})</p>
+    </div>
+    <div class="meta-pill">تاريخ الإصدار: ${dateStr}<br>الإصدار: NOVA ARCH PRO</div>
+  </div>
+  <h2>1. المخطط المعماري وتوزيع نقاط الكهرباء والـ MEP (2D CAD)</h2>
+  <div class="bp-box"><img src="${blueprintDataUrl}" alt="المخطط المعماري"></div>
+  <h2>2. جدول مساحات الغرف وتشطيب الأسقف</h2>
+  <table>
+    <thead><tr><th>الغرفة / الفراغ</th><th>الأبعاد</th><th>المساحة</th><th>تشطيب السقف</th></tr></thead>
+    <tbody>${roomsRows}</tbody>
+  </table>
+  <h2>3. مقايسة الخامات والكميات التقديرية (BOM)</h2>
+  <table>
+    <thead><tr><th>البند الهندسي</th><th>الكمية</th><th>الوحدة</th><th>ملاحظات التنفيذ</th></tr></thead>
+    <tbody>
+      <tr><td>ليد بروفايل سقف 24V</td><td><strong>${b.linearM}</strong></td><td>متر طولي</td><td>يحتاج ${b.drivers24V} ترانس 24V</td></tr>
+      <tr><td>ليد مخفي لبيوت النور (Cove LED)</td><td><strong>${b.coveM}</strong></td><td>متر طولي</td><td>الصالة + الصالون + الأطفال + الماستر</td></tr>
+      <tr><td>سبوتات ليد غاطسة + نجف</td><td><strong>${b.spots} سبوت / ${b.chandeliers} نجفة</strong></td><td>قطعة</td><td>سقف الجبس بورد</td></tr>
+      <tr><td>سماعات سقف ذكية + نقاط كهرباء MEP</td><td><strong>${b.speakers} سماعة / ${b.mepCount} نقطة</strong></td><td>وحدة</td><td>بلوتوث 6.5 بوصة + مفاتيح وبرايز وانتركم</td></tr>
+      <tr><td>بورسلين / رخام الأرضيات (+10% هالك)</td><td><strong>${b.porcelainBuy}</strong></td><td>م²</td><td>الصالة والغرف والطرقة</td></tr>
+      <tr><td>سيراميك مطبخ وحمام (+10% هالك)</td><td><strong>${b.wetCeramicBuy}</strong></td><td>م²</td><td>أرضيات + حوائط ارتفاع 2.70 م</td></tr>
+      <tr><td>سيراميك البلكونة (+10% هالك)</td><td><strong>${b.balcBuy}</strong></td><td>م²</td><td>خارجي</td></tr>
+      <tr><td>دهان الحوائط الصافي</td><td><strong>${b.netPaintM2}</strong></td><td>م²</td><td>حوالي ${b.paintPails15L} بستلة 15 لتر (${paintLbl})</td></tr>
+    </tbody>
+  </table>
+  <div class="page-break"></div>
+  <h2>4. جدول نقاط الكهرباء والمفاتيح والإنتركم التفاعلية (${APT.mepPoints.length} نقطة MEP)</h2>
+  <table>
+    <thead><tr><th>#</th><th>الوصف</th><th>النوع</th><th>الفراغ</th><th>الارتفاع عن التشطيب</th><th>إحداثي (سم)</th></tr></thead>
+    <tbody>${mepRows}</tbody>
+  </table>
+</body>
+</html>`;
+};
+
+window.openPrintableEngineeringPack = function() {
+  const rect = canvas.parentElement.getBoundingClientRect();
+  const prevPan = Object.assign({}, pan2D);
+  const prevMep = showMEPLayer;
+  const prevHot = showHotspots;
+  showMEPLayer = true;
+  showHotspots = false;
+  fit2DToViewport();
+  ctx.clearRect(0, 0, rect.width, rect.height);
+  render2DPlan(rect.width, rect.height, true);
+  const dataUrl = canvas.toDataURL('image/png');
+  pan2D = prevPan;
+  showMEPLayer = prevMep;
+  showHotspots = prevHot;
+  if (currentMode === '3d' || currentMode === 'walk') ctx.clearRect(0, 0, rect.width, rect.height);
+  redraw();
+
+  const html = buildEngineeringPrintHTML(dataUrl);
+  const win = window.open('', '_blank', 'width=980,height=780');
+  if (win) {
+    win.document.open();
+    win.document.write(html);
+    win.document.close();
+    setTimeout(() => { try { win.focus(); win.print(); } catch {} }, 450);
+    if (typeof showToast === 'function') showToast('🖨️ تم فتح الكراسة الهندسية الكاملة جاهزة للطباعة / PDF');
+  } else {
+    const blob = new Blob([html], { type: 'text/html;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'Zedan_Apartment_Engineering_Pack.html'; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1200);
+    if (typeof showToast === 'function') showToast('📄 تم تحميل ملف الكراسة الهندسية للطباعة');
+  }
+  return html;
+};
+
 (function init() {
   if (READ_ONLY_MODE) {
     document.body.classList.add('readonly-mode');
@@ -7217,6 +7929,8 @@ window.exportBOMReport = function() {
     if (mobHdr) mobHdr.textContent = '🧭 التجول والتحكم بالعرض';
   }
   loadSavedState();
+  applyLayoutFromHash();
+  renderSnapshotsList();
   populateDoorWallDropdown();
   bindWalkPadButtons();
   bindWalkJoystick();
