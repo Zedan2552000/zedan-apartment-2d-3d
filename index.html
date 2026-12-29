@@ -58,7 +58,7 @@
     };
   </script>
   <script src="./three.min.js" onload="if (typeof THREE !== 'undefined') window.__threeStatus = 'ready';" onerror="window.__loadThreeCDN(false)"></script>
-  <script src="./pbr_textures.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/gh/Zedan2552000/zedan-apartment-2d-3d@main/pbr_textures.js';document.head.appendChild(s);"></script>
+  <script src="./pbr_textures.js?v=13" onload="if(window.__onPBRTexturesLoaded)window.__onPBRTexturesLoaded();" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/gh/Zedan2552000/zedan-apartment-2d-3d@main/pbr_textures.js?v=13';s.onload=function(){if(window.__onPBRTexturesLoaded)window.__onPBRTexturesLoaded();};document.head.appendChild(s);"></script>
   <style>
     :root {
       --bg-dark: #050814;
@@ -1086,7 +1086,7 @@
 <body class="readonly-mode">
   <header>
     <div class="brand">
-      <div class="brand-badge">NOVA ARCH 9.0 • TOUR</div>
+      <div class="brand-badge">NOVA ARCH 10.0 • TOUR</div>
       <div>
         <h1>استوديو شقة م. زيدان (2D &amp; 3D)</h1>
         <p>12.50 × 8.05 م • تعديلاتك المخصصة + ليد وسماعات السقف</p>
@@ -1108,6 +1108,7 @@
       <button class="btn btn-icon" id="fullscreenBtn" onclick="toggleFullscreenMode()" title="ملء الشاشة">⛶</button>
       <button class="btn btn-gold" onclick="exportPNG()">📸 PNG</button>
       <button class="btn btn-gold" id="printPackBtn" onclick="openPrintableEngineeringPack()" title="توليد كراسة هندسية كاملة للطباعة أو الحفظ PDF">🖨️ كراسة PDF</button>
+      <button class="btn btn-gold" id="photoreal4kBtn" onclick="togglePhotorealGallery(true)" title="عرض صور كاميرا واقعية 100% (4K)">📸 صور 4K</button>
       <a class="btn btn-mobile-link" id="versionSwitchBtn" href="./mobile.html" title="التبديل بين نسخة التلفون والنسخة العادية">📱 نسخة التلفون</a>
     </div>
   </header>
@@ -1166,7 +1167,7 @@
             </div>
           </div>
           <div style="position:relative; border-radius:12px; overflow:hidden; border:1px solid rgba(148,163,184,0.28); background:#020617; text-align:center;">
-            <img id="photorealModalImg" src="./Photoreal_Reception_4K.jpg" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='https://cdn.jsdelivr.net/gh/Zedan2552000/zedan-apartment-2d-3d@main/'+(window._prCur==='salon'?'Photoreal_Salon_4K.jpg':'Photoreal_Reception_4K.jpg');}" alt="رندر واقعي 4K" style="max-width:100%; max-height:74vh; object-fit:contain; display:block; margin:0 auto;">
+            <img id="photorealModalImg" src="./Photoreal_Reception_4K.jpg?v=13" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='https://cdn.jsdelivr.net/gh/Zedan2552000/zedan-apartment-2d-3d@main/'+(window._prCur==='salon'?'Photoreal_Salon_4K.jpg?v=13':'Photoreal_Reception_4K.jpg?v=13');}" alt="رندر واقعي 4K" style="max-width:100%; max-height:74vh; object-fit:contain; display:block; margin:0 auto;">
           </div>
           <div id="photorealModalCap" style="font-size:11.5px; color:#cbd5e1; margin-top:8px; text-align:center;">تصوير معماري واقعي للصالة والانتريه والسفرة والنيش والمطبخ — إضاءة ليد مخفي 3000K + بلاط 45° + انعكاسات حقيقية</div>
         </div>
@@ -3580,6 +3581,7 @@ function buildCinemaProjectorGroup(m) {
       tvScreenMesh: null, tvAmbiMesh: null, furnMap: {}, mepMap: {}, interiorLights, mats, builtWallH: -1
     };
     window.__threeStatus = 'ready';
+    gl._pbrApplied = Boolean(window.NOVA_PBR_TEXTURES);
     rebuildArchitecture3D(currentMode === 'walk' ? 270 : parseFloat(document.getElementById('wallHSlider').value));
     rebuildFurniture3D();
     applyLightingTheme();
@@ -3593,6 +3595,42 @@ function buildCinemaProjectorGroup(m) {
     return false;
   }
 }
+
+window.__onPBRTexturesLoaded = function() {
+  if (typeof gl === 'undefined' || !gl || gl._pbrApplied || !window.NOVA_PBR_TEXTURES) return;
+  gl._pbrApplied = true;
+  try {
+    gl.mats = buildPBRMaterials();
+    rebuildArchitecture3D(gl.builtWallH);
+    rebuildFurniture3D();
+    applyLightingTheme();
+    if (window.NOVA_PBR_TEXTURES.interior_ibl && gl.renderer && gl.scene) {
+      const iblImg = new Image();
+      iblImg.onload = () => {
+        try {
+          const envSrc = new THREE.Texture(iblImg);
+          envSrc.mapping = THREE.EquirectangularReflectionMapping;
+          if ('colorSpace' in envSrc && THREE.SRGBColorSpace) envSrc.colorSpace = THREE.SRGBColorSpace;
+          else if (THREE.sRGBEncoding) envSrc.encoding = THREE.sRGBEncoding;
+          envSrc.needsUpdate = true;
+          const pm = new THREE.PMREMGenerator(gl.renderer);
+          pm.compileEquirectangularShader();
+          const prevEnv = gl.scene.environment;
+          gl.scene.environment = pm.fromEquirectangular(envSrc).texture;
+          if (prevEnv && prevEnv.dispose) prevEnv.dispose();
+          if ('environmentIntensity' in gl.scene) gl.scene.environmentIntensity = photorealMode ? 0.56 : 0.28;
+          envSrc.dispose();
+          pm.dispose();
+          schedulePBRRedraw();
+        } catch {}
+      };
+      iblImg.src = window.NOVA_PBR_TEXTURES.interior_ibl;
+    }
+    schedulePBRRedraw();
+  } catch (e) {
+    console.warn('Async PBR apply skipped:', e);
+  }
+};
 
 function clearGroup(grp) {
   while (grp.children.length > 0) {
@@ -7295,7 +7333,7 @@ window.switchPhotorealView = function(room) {
   const bSal = document.getElementById('prTabSal');
   if (img) {
     delete img.dataset.fb;
-    img.src = window._prCur === 'salon' ? './Photoreal_Salon_4K.jpg' : './Photoreal_Reception_4K.jpg';
+    img.src = window._prCur === 'salon' ? './Photoreal_Salon_4K.jpg?v=13' : './Photoreal_Reception_4K.jpg?v=13';
   }
   if (cap) {
     cap.textContent = window._prCur === 'salon'
@@ -8086,7 +8124,7 @@ window.buildEngineeringPrintHTML = function(blueprintDataUrl) {
     @media print { .no-print { display: none; } body { padding: 0; } }
   </style>
 </head>
-<body>
+<body class="readonly-mode">
   <div class="no-print">
     <button class="pbtn" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
     <button class="pbtn" style="background:#475569;" onclick="window.close()">إغلاق</button>
