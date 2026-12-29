@@ -106,9 +106,9 @@ def build_real_marble_porcelain(ph_marble):
 
     # Gentle warm ivory lift (+12%) preserving full micro-contrast and real grout seams
     albedo = np.clip(raw_alb * np.array([1.14, 1.13, 1.11])[None, None, :] + 10.0, 0, 255).astype(np.uint8)
-    # Remap scanned stone roughness into glossy porcelain glaze (~0.10-0.30) with matte grout seams (~0.82)
+    # Remap scanned stone roughness into glossy porcelain glaze (~0.05-0.41) with matte grout seams (~0.85)
     r_norm = raw_rgh / 255.0
-    rgh_mapped = np.clip(0.08 + r_norm * 0.42, 0.08, 0.85)
+    rgh_mapped = np.clip(0.05 + r_norm * 0.36, 0.05, 0.85)
     rough_u8 = (rgh_mapped * 255.0).astype(np.uint8)
     return albedo, raw_nrm, rough_u8
 
@@ -126,19 +126,20 @@ def build_real_carrara(ph_marble):
 
 
 def build_real_wood(ph_wood, size=512):
-    alb = np.clip(load_resized_rgb(ph_wood["Diffuse"], size), 0, 255).astype(np.uint8)
+    raw_alb = np.clip(load_resized_rgb(ph_wood["Diffuse"], size) / 255.0, 0.0, 1.0)
+    alb = np.clip((raw_alb ** 1.08) * 255.0, 0, 255).astype(np.uint8)
     nrm = np.clip(load_resized_rgb(ph_wood["nor_gl"], size), 0, 255).astype(np.uint8)
     rgh = np.clip(load_resized_gray(ph_wood["Rough"], size), 0, 255).astype(np.uint8)
     return alb, nrm, rgh
 
 
 def build_real_fabric(ph_fabric, size=256):
-    # Normalize RGB weave to high-luminance grayscale (~190..255) so material colors (ted5/ted3/alba5) stay exact
+    # Normalize RGB weave to crisp high-contrast range (~158..255) so material colors stay true without looking flat
     raw_alb = load_resized_rgb(ph_fabric["Diffuse"], size)
     lum = raw_alb[:, :, 0] * 0.3 + raw_alb[:, :, 1] * 0.59 + raw_alb[:, :, 2] * 0.11
     lo, hi = np.percentile(lum, 2), np.percentile(lum, 98)
     norm_l = np.clip((lum - lo) / max(1.0, hi - lo), 0.0, 1.0)
-    w_val = np.clip(192.0 + norm_l * 63.0, 165, 255).astype(np.uint8)
+    w_val = np.clip(158.0 + norm_l * 97.0, 140, 255).astype(np.uint8)
     weave = np.stack([w_val, w_val, w_val], axis=-1)
     nrm = np.clip(load_resized_rgb(ph_fabric["nor_gl"], size), 0, 255).astype(np.uint8)
     rgh = np.clip(load_resized_gray(ph_fabric["Rough"], size) * 0.5 + 115.0, 150, 250).astype(np.uint8)
@@ -183,23 +184,58 @@ def gen_striped_ceramic(bands_spec, wood_nrm_arr, seed_base):
 
 
 def gen_interior_ibl():
-    H, W = 256, 512
+    import cv2
+    H, W = 512, 1024
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
     u = xx / W
     v = yy / H
-    ceil_w = np.clip(1.0 - v * 2.1, 0.0, 1.0)
-    floor_w = np.clip((v - 0.52) * 2.1, 0.0, 1.0)
+    ceil_w = np.clip(1.0 - v * 2.2, 0.0, 1.0)
+    floor_w = np.clip((v - 0.54) * 2.2, 0.0, 1.0)
     wall_w = np.clip(1.0 - ceil_w - floor_w, 0.0, 1.0)
 
-    r = ceil_w * 215.0 + wall_w * 112.0 + floor_w * 145.0
-    g = ceil_w * 208.0 + wall_w * 104.0 + floor_w * 126.0
-    b = ceil_w * 195.0 + wall_w * 96.0 + floor_w * 104.0
-    win1 = ((u > 0.14) & (u < 0.28) & (v > 0.22) & (v < 0.62)).astype(np.float32)
-    win2 = ((u > 0.66) & (u < 0.78) & (v > 0.26) & (v < 0.58)).astype(np.float32)
-    cove = ((v > 0.10) & (v < 0.15) & (((u * 6.0) % 1.0) < 0.65)).astype(np.float32)
-    r = np.clip(r + win1 * 185.0 + win2 * 165.0 + cove * 120.0, 0, 255)
-    g = np.clip(g + win1 * 195.0 + win2 * 150.0 + cove * 100.0, 0, 255)
-    b = np.clip(b + win1 * 210.0 + win2 * 125.0 + cove * 65.0, 0, 255)
+    r = ceil_w * 185.0 + wall_w * 42.0 + floor_w * 58.0
+    g = ceil_w * 175.0 + wall_w * 38.0 + floor_w * 48.0
+    b = ceil_w * 160.0 + wall_w * 35.0 + floor_w * 38.0
+
+    # Two bright softbox daylight window rectangles
+    win1 = ((u > 0.13) & (u < 0.27) & (v > 0.23) & (v < 0.60)).astype(np.float32)
+    win2 = ((u > 0.65) & (u < 0.77) & (v > 0.25) & (v < 0.58)).astype(np.float32)
+    # Crisp 3000K warm ceiling cove light strips
+    cove = ((v > 0.09) & (v < 0.145) & (((u * 6.0) % 1.0) < 0.72)).astype(np.float32)
+    # Bright recessed ceiling downlight spots
+    spots = np.zeros((H, W), dtype=np.float32)
+    for su in (0.10, 0.24, 0.38, 0.52, 0.68, 0.84, 0.94):
+        for sv in (0.06, 0.17):
+            dist2 = ((u - su) * 2.0) ** 2 + (v - sv) ** 2
+            spots += np.exp(-dist2 / 0.00045)
+    spots = np.clip(spots, 0.0, 1.0)
+
+    add_r = (win1 + win2) * 220.0 + cove * 210.0 + spots * 205.0
+    add_g = (win1 + win2) * 225.0 + cove * 185.0 + spots * 192.0
+    add_b = (win1 + win2) * 235.0 + cove * 130.0 + spots * 165.0
+
+    img_f = np.stack([np.clip(r + add_r, 0, 255), np.clip(g + add_g, 0, 255), np.clip(b + add_b, 0, 255)], axis=-1)
+    img_f = cv2.GaussianBlur(img_f, (21, 21), sigmaX=7.5, sigmaY=7.5)
+    return np.clip(img_f, 0, 255).astype(np.uint8)
+
+
+def gen_wall_vertical_gi():
+    S = 256
+    yy, _ = np.mgrid[0:S, 0:S].astype(np.float32)
+    v_top = yy / S  # 0.0 = ceiling junction, 1.0 = floor/baseboard junction
+    mottle = periodic_fbm(S, S, (4, 10, 24), (0.50, 0.32, 0.18), seed=707) - 0.5
+
+    # Vertical GI profile: warm 3000K cove top wash (0..18%), ivory plaster mid (18..82%), baseboard AO (82..100%)
+    top_w = np.clip(1.0 - v_top / 0.22, 0.0, 1.0) ** 1.4
+    bot_w = np.clip((v_top - 0.78) / 0.22, 0.0, 1.0) ** 1.35
+
+    base_r = 234.0 + top_w * (255.0 - 234.0) - bot_w * (234.0 - 186.0)
+    base_g = 229.0 + top_w * (245.0 - 229.0) - bot_w * (229.0 - 178.0)
+    base_b = 220.0 + top_w * (224.0 - 220.0) - bot_w * (220.0 - 168.0)
+
+    r = np.clip(base_r + mottle * 11.0, 0, 255)
+    g = np.clip(base_g + mottle * 10.5, 0, 255)
+    b = np.clip(base_b + mottle * 10.0, 0, 255)
     return np.stack([r, g, b], axis=-1).astype(np.uint8)
 
 
@@ -233,6 +269,7 @@ def main():
         o_nrm, 611,
     )
     ibl_rgb = gen_interior_ibl()
+    wall_gi_rgb = gen_wall_vertical_gi()
 
     specs = [
         ("marble_albedo", m_alb, 84, False),
@@ -252,6 +289,7 @@ def main():
         ("fabric_rough", f_rgh, 78, True),
         ("plaster_normal", p_nrm, 78, False),
         ("plaster_rough", p_rgh, 76, True),
+        ("wall_gi_map", wall_gi_rgb, 84, False),
         ("kitchen_albedo", k_alb, 82, False),
         ("kitchen_normal", k_nrm, 80, False),
         ("kitchen_rough", k_rgh, 76, True),

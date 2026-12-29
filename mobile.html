@@ -58,7 +58,7 @@
     };
   </script>
   <script src="./three.min.js" onload="if (typeof THREE !== 'undefined') window.__threeStatus = 'ready';" onerror="window.__loadThreeCDN(false)"></script>
-  <script src="./pbr_textures.js?v=13" onload="if(window.__onPBRTexturesLoaded)window.__onPBRTexturesLoaded();" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/gh/Zedan2552000/zedan-apartment-2d-3d@main/pbr_textures.js?v=13';s.onload=function(){if(window.__onPBRTexturesLoaded)window.__onPBRTexturesLoaded();};document.head.appendChild(s);"></script>
+  <script src="./pbr_textures.js?v=14" onload="if(window.__onPBRTexturesLoaded)window.__onPBRTexturesLoaded();" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/gh/Zedan2552000/zedan-apartment-2d-3d@main/pbr_textures.js?v=14';s.onload=function(){if(window.__onPBRTexturesLoaded)window.__onPBRTexturesLoaded();};document.head.appendChild(s);"></script>
   <style>
     :root {
       --bg-dark: #050814;
@@ -378,6 +378,14 @@
     table.schedule td { padding: 4px; border-bottom: 1px solid rgba(51, 65, 85, 0.5); color: #e2e8f0; }
 
     .viewport { flex: 1; position: relative; background: #060a14; overflow: hidden; }
+    #viewport.photoreal-lens::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 4;
+      background: radial-gradient(ellipse at center, transparent 58%, rgba(4, 7, 14, 0.34) 100%);
+    }
     #glCanvas, #mainCanvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
     #glCanvas { z-index: 1; display: none; }
     #mainCanvas { z-index: 2; }
@@ -1167,7 +1175,7 @@
             </div>
           </div>
           <div style="position:relative; border-radius:12px; overflow:hidden; border:1px solid rgba(148,163,184,0.28); background:#020617; text-align:center;">
-            <img id="photorealModalImg" src="./Photoreal_Reception_4K.jpg?v=13" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='https://cdn.jsdelivr.net/gh/Zedan2552000/zedan-apartment-2d-3d@main/'+(window._prCur==='salon'?'Photoreal_Salon_4K.jpg?v=13':'Photoreal_Reception_4K.jpg?v=13');}" alt="رندر واقعي 4K" style="max-width:100%; max-height:74vh; object-fit:contain; display:block; margin:0 auto;">
+            <img id="photorealModalImg" src="./Photoreal_Reception_4K.jpg?v=14" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='https://cdn.jsdelivr.net/gh/Zedan2552000/zedan-apartment-2d-3d@main/'+(window._prCur==='salon'?'Photoreal_Salon_4K.jpg?v=14':'Photoreal_Reception_4K.jpg?v=14');}" alt="رندر واقعي 4K" style="max-width:100%; max-height:74vh; object-fit:contain; display:block; margin:0 auto;">
           </div>
           <div id="photorealModalCap" style="font-size:11.5px; color:#cbd5e1; margin-top:8px; text-align:center;">تصوير معماري واقعي للصالة والانتريه والسفرة والنيش والمطبخ — إضاءة ليد مخفي 3000K + بلاط 45° + انعكاسات حقيقية</div>
         </div>
@@ -1885,7 +1893,7 @@ let undoStack = [];
 let _wallRebuildRaf = null;
 
 let cam3D = { yaw: -0.46, pitch: 0.84, dist: 2100, targetX: 655, targetY: 45, targetZ: 590 };
-let walkCam = { x: 715, y: 475, z: 162, yaw: -1.65, pitch: -0.05, fov: 72 };
+let walkCam = { x: 710, y: 318, z: 152, yaw: -2.42, pitch: -0.05, fov: 64 };
 const walkKeys = {};
 let walkRafId = null;
 let walkLastTs = 0;
@@ -1950,7 +1958,7 @@ let tvScreenOn = true;
 let tvBackdropStyle = 'wood_marble';
 let wallPaintHex = '#f3f1eb';
 let showMEPLayer = false;
-let showHotspots = READ_ONLY_MODE;
+let showHotspots = false;
 let cinemaMode = false;
 let splitWipeActive = false;
 let splitWipeRatio = 0.5;
@@ -3092,6 +3100,11 @@ function buildPBRMaterials() {
 
   const plasterNormTex  = loadPBRDataTex('plaster_normal', 4, 4, 0, false, makeNormalMapFromTexture(plasterBump, 1.8), '#8080ff');
   const plasterRoughTex = loadPBRDataTex('plaster_rough',  4, 4, 0, false, null, '#d6d6d6');
+  const wallGiTex       = loadPBRDataTex('wall_gi_map',    1, 1, 0, true,  null, '#f3f1eb');
+  if (wallGiTex) {
+    wallGiTex.wrapS = THREE.ClampToEdgeWrapping;
+    wallGiTex.wrapT = THREE.ClampToEdgeWrapping;
+  }
 
   // Blender Cycles Baked Global Illumination Lightmaps (1024x1024 OIDN/Bilateral Denoised)
   const cyclesFloorLM = loadPBRDataTex('cycles_floor_lm', 1, 1, 0, true, null, '#ffffff');
@@ -3174,24 +3187,26 @@ function buildPBRMaterials() {
     g.fillText('22°C', w / 2, h / 2 + 1);
   }, 1, 1, 0, true);
 
-  const makeFabricMat = (hex) => new THREE.MeshStandardMaterial({
-    color: hex, map: fabricWeaveTex, normalMap: fabricNormTex, normalScale: new THREE.Vector2(0.55, 0.55),
-    roughnessMap: fabricRoughTex, roughness: 0.94, metalness: 0.0, envMapIntensity: 0.90
+  const makeFabricMat = (hex) => new THREE.MeshPhysicalMaterial({
+    color: hex, map: fabricWeaveTex, normalMap: fabricNormTex, normalScale: new THREE.Vector2(0.72, 0.72),
+    roughnessMap: fabricRoughTex, roughness: 0.94, metalness: 0.0,
+    sheen: 0.72, sheenRoughness: 0.58, sheenColor: new THREE.Color(hex).lerp(new THREE.Color(0xffffff), 0.38),
+    envMapIntensity: 0.88
   });
 
   return {
     tex: { marbleTileTex, marbleRoughTex, marbleNormTex, cyclesFloorLM, cyclesCeilLM, shadowTex, tvScreenTex, acDisplayTex },
     slab:       new THREE.MeshStandardMaterial({ color: 0x162032, roughness: 0.85, metalness: 0.1 }),
     wallCap:    new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.65, metalness: 0.08 }),
-    creamWall:  new THREE.MeshStandardMaterial({ color: 0xf3f1eb, normalMap: plasterNormTex, normalScale: new THREE.Vector2(0.28, 0.28), roughnessMap: plasterRoughTex, roughness: 0.92, metalness: 0.01, envMapIntensity: 0.72 }),
-    moldingMat: new THREE.MeshStandardMaterial({ color: 0xf7f5f0, normalMap: plasterNormTex, normalScale: new THREE.Vector2(0.16, 0.16), roughness: 0.62, metalness: 0.03 }),
+    creamWall:  new THREE.MeshStandardMaterial({ color: 0xf3f1eb, map: wallGiTex, normalMap: plasterNormTex, normalScale: new THREE.Vector2(0.36, 0.36), roughnessMap: plasterRoughTex, roughness: 0.90, metalness: 0.01, envMapIntensity: 0.85 }),
+    moldingMat: new THREE.MeshStandardMaterial({ color: 0xf7f5f0, map: wallGiTex, normalMap: plasterNormTex, normalScale: new THREE.Vector2(0.18, 0.18), roughness: 0.62, metalness: 0.03 }),
     extWall:    new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.88, metalness: 0.02 }),
     terracotta: new THREE.MeshStandardMaterial({ color: 0xd8c3a5, normalMap: plasterNormTex, normalScale: new THREE.Vector2(0.32, 0.32), roughness: 0.86, metalness: 0.01 }),
     navyDado:   new THREE.MeshStandardMaterial({ color: 0x2b3e58, roughness: 0.72, metalness: 0.04 }),
     kitchenWall:new THREE.MeshStandardMaterial({ map: kitchenWallTex, normalMap: kitchenWallNorm, normalScale: new THREE.Vector2(0.45, 0.45), roughnessMap: kitchenWallRough, roughness: 0.88, metalness: 0.06, envMapIntensity: 1.15 }),
     bathWall:   new THREE.MeshStandardMaterial({ map: bathWallTex, normalMap: bathWallNorm, normalScale: new THREE.Vector2(0.45, 0.45), roughnessMap: bathWallRough, roughness: 0.88, metalness: 0.06, envMapIntensity: 1.18 }),
     carrara:    new THREE.MeshStandardMaterial({ map: carraraTex, normalMap: carraraNorm, normalScale: new THREE.Vector2(0.22, 0.22), roughnessMap: carraraRough, lightMap: cyclesFloorLM, lightMapIntensity: 0.58, roughness: 0.75, metalness: 0.06, envMapIntensity: 1.25 }),
-    marbleFloor:new THREE.MeshPhysicalMaterial({ map: marbleTileTex, roughnessMap: marbleRoughTex, normalMap: marbleNormTex, normalScale: new THREE.Vector2(0.55, 0.55), lightMap: cyclesFloorLM, lightMapIntensity: 0.62, roughness: 0.92, metalness: 0.04, clearcoat: 0.34, clearcoatRoughness: 0.15, envMapIntensity: 1.2 }),
+    marbleFloor:new THREE.MeshPhysicalMaterial({ map: marbleTileTex, roughnessMap: marbleRoughTex, normalMap: marbleNormTex, normalScale: new THREE.Vector2(0.62, 0.62), lightMap: cyclesFloorLM, lightMapIntensity: 0.86, roughness: 0.88, metalness: 0.04, clearcoat: 0.68, clearcoatRoughness: 0.08, envMapIntensity: 1.55 }),
     brownFloor: new THREE.MeshStandardMaterial({ color: 0x9b8068, map: brownFloorTex, roughnessMap: marbleRoughTex, normalMap: marbleNormTex, normalScale: new THREE.Vector2(0.48, 0.48), lightMap: cyclesFloorLM, lightMapIntensity: 0.58, roughness: 0.88, metalness: 0.05, envMapIntensity: 1.1 }),
     balcFloor:  new THREE.MeshStandardMaterial({ color: 0xc98d72, normalMap: plasterNormTex, normalScale: new THREE.Vector2(0.4, 0.4), roughness: 0.62, metalness: 0.04 }),
     stairStone: new THREE.MeshStandardMaterial({ color: 0xcbd5e1, normalMap: carraraNorm, normalScale: new THREE.Vector2(0.25, 0.25), lightMap: cyclesFloorLM, lightMapIntensity: 0.55, roughness: 0.52, metalness: 0.05 }),
@@ -3206,11 +3221,11 @@ function buildPBRMaterials() {
     tvScreenOff:new THREE.MeshStandardMaterial({ color: 0x0b1322, roughness: 0.08, metalness: 0.78 }),
     tvAmbiMat:  new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.24, side: THREE.DoubleSide }),
     acDisplay:  new THREE.MeshStandardMaterial({ map: acDisplayTex, emissive: 0x38bdf8, emissiveMap: acDisplayTex, emissiveIntensity: 1.5, roughness: 0.16 }),
-    oak:        new THREE.MeshStandardMaterial({ color: 0xf2d9be, map: oakTex, normalMap: oakNorm, normalScale: new THREE.Vector2(0.38, 0.38), roughnessMap: oakRough, roughness: 0.92, metalness: 0.03 }),
-    walnut:     new THREE.MeshStandardMaterial({ color: 0xf2dfd2, map: walnutTex, normalMap: walnutNorm, normalScale: new THREE.Vector2(0.42, 0.42), roughnessMap: walnutRough, roughness: 0.88, metalness: 0.04 }),
-    walnutGloss:new THREE.MeshStandardMaterial({ color: 0xc28969, map: walnutTex, normalMap: walnutNorm, normalScale: new THREE.Vector2(0.32, 0.32), roughnessMap: walnutRough, roughness: 0.48, metalness: 0.07, envMapIntensity: 1.25 }),
+    oak:        new THREE.MeshStandardMaterial({ color: 0xf2d9be, map: oakTex, normalMap: oakNorm, normalScale: new THREE.Vector2(0.50, 0.50), roughnessMap: oakRough, roughness: 0.92, metalness: 0.03, envMapIntensity: 1.35 }),
+    walnut:     new THREE.MeshStandardMaterial({ color: 0xf2dfd2, map: walnutTex, normalMap: walnutNorm, normalScale: new THREE.Vector2(0.50, 0.50), roughnessMap: walnutRough, roughness: 0.88, metalness: 0.04, envMapIntensity: 1.35 }),
+    walnutGloss:new THREE.MeshStandardMaterial({ color: 0xc28969, map: walnutTex, normalMap: walnutNorm, normalScale: new THREE.Vector2(0.50, 0.50), roughnessMap: walnutRough, roughness: 0.48, metalness: 0.07, envMapIntensity: 1.35 }),
     doorMain:   new THREE.MeshStandardMaterial({ color: 0xf2cfab, map: oakTex, normalMap: oakNorm, normalScale: new THREE.Vector2(0.35, 0.35), roughnessMap: oakRough, roughness: 0.56, metalness: 0.06, envMapIntensity: 1.1 }),
-    doorWood:   new THREE.MeshStandardMaterial({ color: 0xb25f45, map: walnutTex, normalMap: walnutNorm, normalScale: new THREE.Vector2(0.32, 0.32), roughnessMap: walnutRough, roughness: 0.42, metalness: 0.08, envMapIntensity: 1.3 }),
+    doorWood:   new THREE.MeshStandardMaterial({ color: 0xb25f45, map: walnutTex, normalMap: walnutNorm, normalScale: new THREE.Vector2(0.50, 0.50), roughnessMap: walnutRough, roughness: 0.42, metalness: 0.08, envMapIntensity: 1.35 }),
     manara:     new THREE.MeshStandardMaterial({ color: 0xffdfc2, map: oakTex, normalMap: oakNorm, normalScale: new THREE.Vector2(0.30, 0.30), roughnessMap: oakRough, roughness: 0.90, metalness: 0.03 }),
     ducoTaupe:  new THREE.MeshStandardMaterial({ color: 0x9b897a, roughness: 0.24, metalness: 0.06, envMapIntensity: 1.05 }),
     ducoCream:  new THREE.MeshStandardMaterial({ color: 0xefe9dd, roughness: 0.22, metalness: 0.06, envMapIntensity: 1.05 }),
@@ -3218,7 +3233,7 @@ function buildPBRMaterials() {
     alumCream:  new THREE.MeshStandardMaterial({ color: 0xede8dc, roughness: 0.28, metalness: 0.38, envMapIntensity: 1.1 }),
     bronzeGlass:new THREE.MeshPhysicalMaterial({ color: 0x5c3a21, transparent: true, opacity: 0.52, roughness: 0.05, metalness: 0.22, ior: 1.5, reflectivity: 0.92, clearcoat: 1.0, clearcoatRoughness: 0.04, envMapIntensity: 1.4, side: THREE.DoubleSide }),
     clearGlass: new THREE.MeshPhysicalMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.32, roughness: 0.04, metalness: 0.08, ior: 1.5, reflectivity: 0.95, clearcoat: 1.0, clearcoatRoughness: 0.03, envMapIntensity: 1.5, side: THREE.DoubleSide }),
-    drapeSheer: new THREE.MeshStandardMaterial({ color: 0xfefce8, transparent: true, opacity: 0.70, roughness: 0.88, side: THREE.DoubleSide }),
+    drapeSheer: new THREE.MeshStandardMaterial({ color: 0xfefce8, emissive: 0xfff5e0, emissiveIntensity: 0.22, transparent: true, opacity: 0.70, roughness: 0.88, side: THREE.DoubleSide }),
     inox:       new THREE.MeshStandardMaterial({ color: 0xdbe4ee, roughness: 0.18, metalness: 0.88, envMapIntensity: 1.35 }),
     graphite:   new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.24, metalness: 0.72, envMapIntensity: 1.1 }),
     chrome:     new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.10, metalness: 0.96, envMapIntensity: 1.45 }),
@@ -4992,14 +5007,14 @@ function applyLightingTheme() {
   } else {
     gl.scene.background.setHex(isWalk ? 0x1e293b : 0x09101f);
     gl.renderer.toneMappingExposure = useAgx ? 1.06 : 0.94;
-    setEnv(photorealMode ? 0.56 : 0.28);
-    gl.sunLight.intensity = isWalk ? 0.82 : 1.42;
-    gl.hemiLight.intensity = isWalk ? 0.58 : 0.78;
-    gl.ambientLight.intensity = isWalk ? 0.22 : 0.26;
+    setEnv(photorealMode ? 0.78 : 0.32);
+    gl.sunLight.intensity = isWalk ? 0.95 : 1.42;
+    gl.hemiLight.intensity = isWalk ? 0.30 : 0.62;
+    gl.ambientLight.intensity = isWalk ? 0.07 : 0.16;
   }
 
   const pwr = masterPowerOn ? 1 : 0;
-  const lmScale = (photorealMode && masterPowerOn) ? (t === 'night' ? 0.28 : (t === 'daylight' ? 0.56 : 0.64)) * lightDimmer : 0;
+  const lmScale = (photorealMode && masterPowerOn) ? (t === 'night' ? 0.38 : (t === 'daylight' ? 0.72 : 0.92)) * lightDimmer : 0;
   if (gl.floorMats) gl.floorMats.forEach(fm => { fm.lightMapIntensity = lmScale; });
   if (gl.mats.gypsum) gl.mats.gypsum.lightMapIntensity = lmScale * 0.90;
 
@@ -5037,7 +5052,7 @@ function applyLightingTheme() {
   if (gl.tvAmbiMesh) gl.tvAmbiMesh.visible = !!(tvScreenOn && masterPowerOn);
   if (gl.projectorGroup) gl.projectorGroup.visible = !!(cinemaProjectorOn && masterPowerOn);
   if (gl.beamMats) {
-    const bOp = t === 'night' ? 0.05 : (t === 'daylight' ? 0.18 : 0.13);
+    const bOp = t === 'night' ? 0.015 : (t === 'daylight' ? 0.045 : 0.025);
     gl.beamMats.forEach(bm => { bm.opacity = bOp; });
   }
 }
@@ -6294,6 +6309,8 @@ function redraw() {
   const W = rect.width, H = rect.height;
   if (W < 4 || H < 4) return;
   const isGL = (currentMode === '3d' || currentMode === 'walk');
+  const vp = document.getElementById('viewport');
+  if (vp) vp.classList.toggle('photoreal-lens', !!(isGL && photorealMode));
   if (isGL) {
     renderWebGLView(W, H);
     if (currentMode === 'walk' && typeof updateWalkRoomBadge === 'function') updateWalkRoomBadge();
@@ -7333,7 +7350,7 @@ window.switchPhotorealView = function(room) {
   const bSal = document.getElementById('prTabSal');
   if (img) {
     delete img.dataset.fb;
-    img.src = window._prCur === 'salon' ? './Photoreal_Salon_4K.jpg?v=13' : './Photoreal_Reception_4K.jpg?v=13';
+    img.src = window._prCur === 'salon' ? './Photoreal_Salon_4K.jpg?v=14' : './Photoreal_Reception_4K.jpg?v=14';
   }
   if (cap) {
     cap.textContent = window._prCur === 'salon'
